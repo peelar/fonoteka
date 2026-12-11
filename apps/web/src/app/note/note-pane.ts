@@ -4,7 +4,7 @@ import { Command, Component, Head, UiSchema } from "effect/ui";
 import { Html } from "effect/ui/html";
 import { AlertDialog, Menu } from "effect/ui/kit";
 
-import { NoteIdSchema } from "../../client/domain/note.js";
+import { isProcessing, NoteIdSchema } from "../../client/domain/note.js";
 import type { Note } from "../../client/domain/note.js";
 import { SessionSchema } from "../../client/domain/session.js";
 import type { Session } from "../../client/domain/session.js";
@@ -680,7 +680,7 @@ export const NotePaneNoDeps = Html.component({
       if (
         !canEditTranscript(note, viewer) ||
         model.draft !== null ||
-        progressLabel(note) !== null
+        isProcessing(note)
       ) {
         return null;
       }
@@ -735,7 +735,7 @@ export const NotePaneNoDeps = Html.component({
         return editor(model.draft);
       }
 
-      const progress = progressLabel(note);
+      const progress = isProcessing(note) ? progressLabel(note) : null;
 
       if (progress !== null) {
         return h.p.class("transcript-quiet").children(`${progress}…`);
@@ -788,6 +788,12 @@ export const NotePaneNoDeps = Html.component({
                 .attr("role", "alert")
                 .children(model.error),
           shareLink(),
+          note.state === "failed"
+            ? h.p
+                .class("note-error")
+                .attr("role", "status")
+                .children(t.progress.failed)
+            : null,
           h.h1.class("note-title").children(headingOf(note).title),
           Player(h, {
             key: note.id,

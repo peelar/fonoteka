@@ -4,8 +4,7 @@ import { HttpApiClientError } from "effect/http-api";
 import { AsyncResult } from "effect/reactivity";
 import { Query, UiHttpApi } from "effect/ui";
 
-import { NoteCursorSchema, NotesTag } from "../../domain/note.js";
-import type { Note } from "../../domain/note.js";
+import { isProcessing, NoteCursorSchema, NotesTag } from "../../domain/note.js";
 import { FonotekaBrowser } from "../services/fonoteka-browser.js";
 
 export const NOTE_PAGE_SIZE = 40;
@@ -15,9 +14,6 @@ const listNotes = UiHttpApi.schemas({
   endpoint: "listNotes",
   group: "capabilities",
 });
-
-const settling = (note: Note) =>
-  note.state !== "ready" && note.state !== "failed";
 
 export class ListNotePages extends Query.InfiniteService<ListNotePages>()(
   "fonoteka-browser/list-note-pages",
@@ -30,7 +26,7 @@ export class ListNotePages extends Query.InfiniteService<ListNotePages>()(
     page: listNotes.success,
     refetchInterval: (result) =>
       AsyncResult.isSuccess(result) &&
-      result.value.some((page) => page.notes.some(settling))
+      result.value.some((page) => page.notes.some(isProcessing))
         ? "3 seconds"
         : "30 seconds",
     staleTime: "3 seconds",

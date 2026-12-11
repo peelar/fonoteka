@@ -2,7 +2,7 @@ import { browserApi } from "@fonoteka/core/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { UiHttpApi } from "effect/ui";
 
-import { NotesTag } from "../../domain/note.js";
+import { isProcessing, NotesTag } from "../../domain/note.js";
 import { FonotekaBrowser } from "../services/fonoteka-browser.js";
 
 export class GetNote extends UiHttpApi.QueryService<GetNote>()(
@@ -13,9 +13,7 @@ export class GetNote extends UiHttpApi.QueryService<GetNote>()(
     endpoint: "getNote",
     group: "capabilities",
     refetchInterval: (result) =>
-      AsyncResult.isSuccess(result) &&
-      result.value.state !== "ready" &&
-      result.value.state !== "failed"
+      AsyncResult.isSuccess(result) && isProcessing(result.value)
         ? "3 seconds"
         : undefined,
     staleTime: "3 seconds",

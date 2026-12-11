@@ -408,6 +408,22 @@ describe("the note pane", () => {
     })
   );
 
+  it.effect("shows a failed note's transcript and lets its author retry", () =>
+    Effect.gen(function* retriesFailed() {
+      const failed = makeNote(1, { ...privateNote, state: "failed" });
+
+      const s = yield* open(alex, failed);
+
+      s.expect(Locator.text("Couldn’t process"))
+        .toExist()
+        .expect(Locator.text("More blueberries please."))
+        .toExist()
+        .click(HtmlLocator.role("button", { name: "Re-transcribe" }))
+        .expectExact(ReprocessNote)
+        .resolve(ReprocessNote, privateNote);
+    })
+  );
+
   it.effect(
     "keeps a correction shown when a newer transcript arrives, and lets the author choose",
     () =>

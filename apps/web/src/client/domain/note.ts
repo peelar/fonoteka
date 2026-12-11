@@ -12,6 +12,9 @@ export const NoteSchema = getNoteContract.output;
 
 export type Note = typeof NoteSchema.Type;
 
+export const isProcessing = (note: Note) =>
+  note.state !== "ready" && note.state !== "failed";
+
 export const NoteCursorSchema = listNotesContract.input.fields.after.schema;
 
 export type NoteCursor = typeof NoteCursorSchema.Type;
