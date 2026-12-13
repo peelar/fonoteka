@@ -710,5 +710,5 @@ Each entry records one decision, the rule that drove it, and what would reverse 
 ## D-79 Keep Record in the header on phones
 
 - The floating microphone covered durations and sharing labels in the timeline and could sit over the transcript. The header stays visible while either pane scrolls and has space for a 44 px microphone button.
-- Record still starts on the first tap (D-77). The player stays at the bottom of the phone screen. The selected desktop row gets a clay edge, and the transcript heading groups its editing controls.
+- Record still starts on the first tap (D-77). The player stays at the bottom of the phone screen. The selected desktop row uses a raised background and shadow, and the transcript heading groups its editing controls.
 - Reverse when one-handed capture proves difficult from the header and a bottom control can keep the reading area clear.

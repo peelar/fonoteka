@@ -597,9 +597,7 @@ body {
 
 .row.open {
   background: var(--paper-raised);
-  box-shadow:
-    inset 3px 0 var(--accent),
-    var(--shadow-raised);
+  box-shadow: var(--shadow-raised);
 }
 
 .row-main {
