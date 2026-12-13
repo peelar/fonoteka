@@ -685,7 +685,7 @@ export const NotePaneNoDeps = Html.component({
         return null;
       }
 
-      return h.div.class("transcript-head").children(
+      return h.div.class("transcript-tools").children(
         h.isRunning(ReprocessNote)
           ? h.output.class("transcript-status").children(t.note.retranscribing)
           : h.button
@@ -818,7 +818,12 @@ export const NotePaneNoDeps = Html.component({
                     )
                   )
               ),
-          transcriptActions(note),
+          h.div
+            .class("transcript-head")
+            .children(
+              h.h2.children(t.note.transcript),
+              transcriptActions(note)
+            ),
           newTranscript(note),
           offers(),
           transcript(note)

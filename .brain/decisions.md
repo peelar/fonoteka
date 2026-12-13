@@ -706,3 +706,9 @@ Each entry records one decision, the rule that drove it, and what would reverse 
 - Decision: the Content-Security-Policy in `apps/cli/src/surfaces.ts` adds `style-src-attr 'unsafe-inline'`. `style-src 'self'` still refuses `<style>` elements and other origins' stylesheets, and `script-src 'self'` is unchanged.
 - Rejected: `style-src 'unsafe-inline'` (also admits `<style>` elements); repeating the kit's styles in our CSS (copies its internals, and its values change at run time); hashes (the values are computed per element).
 - Reverse when: the kit applies these styles through the CSSOM, which the policy never blocks.
+
+## D-79 Keep Record in the header on phones
+
+- The floating microphone covered durations and sharing labels in the timeline and could sit over the transcript. The header stays visible while either pane scrolls and has space for a 44 px microphone button.
+- Record still starts on the first tap (D-77). The player stays at the bottom of the phone screen. The selected desktop row gets a clay edge, and the transcript heading groups its editing controls.
+- Reverse when one-handed capture proves difficult from the header and a bottom control can keep the reading area clear.

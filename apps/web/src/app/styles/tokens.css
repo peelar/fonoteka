@@ -10,7 +10,8 @@
   --ink-faint: light-dark(oklch(62% 0.016 60), oklch(56% 0.012 70));
   --line: light-dark(oklch(88% 0.014 75), oklch(30% 0.01 60));
   --line-strong: light-dark(oklch(80% 0.016 72), oklch(38% 0.012 60));
-  --accent: light-dark(oklch(57% 0.115 42), oklch(72% 0.1 45));
+  --accent: light-dark(oklch(54% 0.115 42), oklch(72% 0.1 45));
+  --accent-hover: light-dark(oklch(48% 0.115 42), oklch(78% 0.1 45));
   --accent-ink: light-dark(oklch(98% 0.01 80), oklch(20% 0.02 45));
   --accent-wash: light-dark(oklch(91% 0.035 45), oklch(30% 0.04 45));
   --danger: light-dark(oklch(52% 0.13 28), oklch(72% 0.11 28));

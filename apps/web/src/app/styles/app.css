@@ -36,11 +36,21 @@ body {
 }
 
 .wordmark {
-  font: 500 27px / 1 var(--font-serif);
+  font: 600 28px / 1 var(--font-serif);
   letter-spacing: -0.01em;
   text-decoration: none;
   color: var(--ink);
   margin: 0;
+}
+
+.wordmark::after {
+  content: "";
+  display: inline-block;
+  width: 0.21em;
+  height: 0.21em;
+  margin-left: 0.06em;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .search {
@@ -52,7 +62,8 @@ body {
   gap: 10px;
   height: 44px;
   padding: 0 16px;
-  background: var(--paper-sunk);
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
   border-radius: var(--radius-pill);
   color: var(--ink-soft);
 }
@@ -124,6 +135,35 @@ body {
   text-decoration: none;
 }
 
+.record,
+.play,
+.button.primary {
+  box-shadow: var(--shadow-raised);
+  transition:
+    background-color var(--duration-state) var(--ease-calm),
+    transform var(--duration-state) var(--ease-settle);
+}
+
+@media (hover: hover) {
+  .record:hover,
+  .play:enabled:hover,
+  .button.primary:enabled:hover {
+    background: var(--accent-hover);
+  }
+
+  .filters .pill:not([data-active]):hover,
+  .segment[aria-checked="false"]:hover,
+  .avatar:hover {
+    background: var(--paper-hover);
+  }
+}
+
+.record:active,
+.play:enabled:active,
+.button.primary:enabled:active {
+  transform: scale(0.97);
+}
+
 .record .icon-mic {
   display: none;
 }
@@ -191,7 +231,7 @@ body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-template-columns: clamp(400px, 34%, 520px) minmax(0, 1fr);
 }
 
 .list {
@@ -339,13 +379,13 @@ body {
   color: var(--accent);
 }
 
-@container list-head (min-width: 340px) and (max-width: 379px) {
+@container list-head (min-width: 350px) and (max-width: 391px) {
   .filters .segmented.show {
     min-width: 186px;
   }
 }
 
-@container list-head (max-width: 379px) {
+@container list-head (max-width: 391px) {
   .filters .people {
     width: 52px;
   }
@@ -359,7 +399,7 @@ body {
   }
 }
 
-@container list-head (max-width: 339px) {
+@container list-head (max-width: 337px) {
   .filters .tags-pill {
     width: 52px;
     padding: 0 5px 0 7px;
@@ -507,7 +547,7 @@ body {
 }
 
 .month-head h2 {
-  font: 400 27px / 1.2 var(--font-serif);
+  font: 500 27px / 1.2 var(--font-serif);
   letter-spacing: -0.01em;
 }
 
@@ -524,6 +564,7 @@ body {
 
 .day-gutter {
   padding-top: 13px;
+  color: var(--ink-soft);
 }
 
 .day-gutter b {
@@ -543,7 +584,8 @@ body {
 .row {
   display: flex;
   gap: 14px;
-  padding: 11px 12px 12px;
+  padding: 13px 12px;
+  transition: background-color var(--duration-state) var(--ease-calm);
   border-radius: var(--radius-surface);
   color: inherit;
   text-decoration: none;
@@ -556,8 +598,8 @@ body {
 .row.open {
   background: var(--paper-raised);
   box-shadow:
-    var(--shadow-raised),
-    inset 0 0 0 1px var(--line);
+    inset 3px 0 var(--accent),
+    var(--shadow-raised);
 }
 
 .row-main {
@@ -569,7 +611,7 @@ body {
   display: flex;
   align-items: baseline;
   gap: 9px;
-  font: 500 20px / 1.28 var(--font-serif);
+  font: 550 20px / 1.28 var(--font-serif);
 }
 
 .row-title-text {
@@ -750,8 +792,9 @@ body {
 }
 
 .note-title {
-  margin: 6px 0 0;
-  font: 500 42px / 1.12 var(--font-serif);
+  margin: 14px 0 0;
+  text-wrap: balance;
+  font: 550 44px / 1.12 var(--font-serif);
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
@@ -765,7 +808,7 @@ body {
 }
 
 .player-skeleton {
-  height: 84px;
+  height: 92px;
   margin-top: 22px;
   border-radius: var(--radius-surface);
   background: var(--paper-sunk);
@@ -792,7 +835,7 @@ body {
   align-items: center;
   gap: 16px;
   margin-top: 22px;
-  padding: 14px 18px 14px 14px;
+  padding: 18px;
   border-radius: var(--radius-surface);
   background: var(--paper-sunk);
   box-shadow: 0 -22px 0 var(--paper-raised);
@@ -838,7 +881,7 @@ body {
 }
 
 .wave-bars .wave-bar.played {
-  fill: var(--ink);
+  fill: var(--accent);
 }
 
 .scrub {
@@ -885,9 +928,9 @@ body {
 }
 
 .segmented.speed .segment[aria-checked="true"] {
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: none;
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-raised);
 }
 
 .speed-cycle {
@@ -1051,7 +1094,9 @@ body {
 .transcript {
   display: grid;
   gap: 18px;
-  max-width: 38rem;
+  max-width: var(--measure);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
   margin-top: 28px;
   font: 400 21px / 1.62 var(--font-serif);
 }
@@ -1215,18 +1260,9 @@ body {
   }
 
   .record {
-    position: fixed;
-    right: calc(20px + env(safe-area-inset-right, 0px));
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    z-index: 4;
-    width: 64px;
-    height: 64px;
+    width: var(--tap);
     padding: 0;
-    box-shadow: var(--shadow-float);
-  }
-
-  .app:has(.panes[data-open] .player, .tags-footer) .record {
-    bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+    margin-left: 4px;
   }
 
   .record-dot,
@@ -1236,12 +1272,12 @@ body {
 
   .record .icon-mic {
     display: block;
-    width: 28px;
-    height: 28px;
+    width: 22px;
+    height: 22px;
   }
 
   .list-end {
-    min-height: calc(104px + env(safe-area-inset-bottom, 0px));
+    min-height: calc(24px + env(safe-area-inset-bottom, 0px));
   }
 
   .avatar {
@@ -1279,7 +1315,7 @@ body {
   }
 
   .note {
-    padding: 8px 20px calc(200px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 20px calc(116px + env(safe-area-inset-bottom, 0px));
   }
 
   .note-head {
@@ -1295,6 +1331,7 @@ body {
   }
 
   .note-title {
+    margin-top: 8px;
     font-size: 31px;
   }
 
@@ -1352,6 +1389,12 @@ body {
   }
 }
 
+@media (max-width: 327px) {
+  .list-head {
+    padding-inline: 12px;
+  }
+}
+
 .dictionary-body {
   display: grid;
   gap: 12px;
@@ -1403,11 +1446,29 @@ body {
   height: 36px;
 }
 
+.transcript-tools,
 .transcript-head {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 20px;
-  margin-bottom: -20px;
+  gap: 4px;
+  align-items: center;
+}
+
+.transcript-head {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.transcript-head h2 {
+  margin-right: auto;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.transcript-head + .transcript,
+.transcript-head + .transcript-quiet {
+  margin-top: 8px;
 }
 
 .transcript-editor {
@@ -1481,11 +1542,6 @@ body {
   .dictionary-offer-label {
     flex-basis: 100%;
   }
-}
-
-.transcript-head {
-  gap: 4px;
-  align-items: center;
 }
 
 .transcript-status {

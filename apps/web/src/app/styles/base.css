@@ -80,6 +80,7 @@ a {
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-move: 1ms;
+    --duration-state: 1ms;
   }
 
   *,
