@@ -275,7 +275,7 @@ export const en = {
     onlyMe: "Only me",
     overUploadLimit: "This recording exceeds Fonoteka's 32 MiB upload limit.",
     preparing: "Preparing",
-    startRecording: "Start recording",
+    startRecording: "Record",
     stopRecording: "Stop recording",
     tooLong: "This recording is longer than Fonoteka can keep in one note.",
     waitingForMicrophone: "Waiting for the microphone",

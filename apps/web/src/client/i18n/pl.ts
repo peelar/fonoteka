@@ -293,7 +293,7 @@ export const pl: Messages = {
     overUploadLimit:
       "To nagranie przekracza limit przesyłania Fonoteki (32 MiB).",
     preparing: "Przygotowywanie",
-    startRecording: "Zacznij nagrywać",
+    startRecording: "Nagraj",
     stopRecording: "Zatrzymaj nagrywanie",
     tooLong:
       "To nagranie jest za długie, by Fonoteka zmieściła je w jednej notatce.",

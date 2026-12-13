@@ -93,9 +93,13 @@ export const RecorderNoDeps = Html.component({
   message: RecorderMessage,
   model: Schema.Struct({ phase: RecorderPhase, take: Schema.Int }),
   name: "Recorder",
+  props: Schema.Struct({ startsAtOnce: Schema.Boolean }),
   restore: false,
 }).make({
-  init: () => ({ phase: RecorderPhase.Idle(), take: 0 }),
+  init: ($) =>
+    $.props.startsAtOnce
+      ? { phase: RecorderPhase.Requesting(), take: 1 }
+      : { phase: RecorderPhase.Idle(), take: 0 },
   subscriptions: ({ model }) => [
     holdsAudio(model.phase) && Router.blocked("recorder"),
   ],

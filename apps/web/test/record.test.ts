@@ -28,11 +28,12 @@ const url = "blob:take";
 
 const rescue = "blob:rescue";
 
+const tapped = { startsAtOnce: true };
+
 const blocked = Subscription.keyOf("effect/ui/Router/blocked", ["recorder"]);
 
 const ready = (s: ReturnType<typeof Story.start<typeof RecorderNoDeps>>) =>
   s
-    .send(RecorderMessage.ClickedStart())
     .send(RecorderMessage.BeganTake({ key, recordedAt }))
     .send(RecorderMessage.ClickedStop())
     .send(RecorderMessage.StoppedTake())
@@ -41,14 +42,11 @@ const ready = (s: ReturnType<typeof Story.start<typeof RecorderNoDeps>>) =>
 describe("the recorder", () => {
   it.effect("records a take, keeps it privately, then opens the new note", () =>
     Effect.gen(function* keeps() {
-      const s = yield* Story.make(RecorderNoDeps, {});
+      const s = yield* Story.make(RecorderNoDeps, tapped);
 
-      assert.deepStrictEqual(s.model.phase, RecorderPhase.Idle());
-      assert.deepStrictEqual(s.subscriptions, []);
-
-      s.send(RecorderMessage.ClickedStart());
-      assert.strictEqual(s.model.phase._tag, "Requesting");
+      assert.deepStrictEqual(s.model.phase, RecorderPhase.Requesting());
       assert.strictEqual(s.model.take, 1);
+      assert.deepStrictEqual(s.subscriptions, []);
 
       s.send(RecorderMessage.BeganTake({ key, recordedAt })).send(
         RecorderMessage.TickedClock({ seconds: 4 })
@@ -102,7 +100,7 @@ describe("the recorder", () => {
 
   it.effect("shares a take with the workspace when Only me is unticked", () =>
     Effect.gen(function* shares() {
-      const s = yield* Story.make(RecorderNoDeps, {});
+      const s = yield* Story.make(RecorderNoDeps, tapped);
 
       ready(s)
         .send(RecorderMessage.ToggledOnlyMe({ checked: false }))
@@ -119,7 +117,7 @@ describe("the recorder", () => {
     "keeps the draft and its key when Keep fails, so a retry is safe",
     () =>
       Effect.gen(function* retries() {
-        const s = yield* Story.make(RecorderNoDeps, {});
+        const s = yield* Story.make(RecorderNoDeps, tapped);
 
         ready(s).send(RecorderMessage.ClickedKeep()).expectExact(KeepTake);
         const first = s.pending[0]?.command.args;
@@ -146,10 +144,9 @@ describe("the recorder", () => {
 
   it.effect("refuses to close while it holds audio or saves it", () =>
     Effect.gen(function* refuses() {
-      const s = yield* Story.make(RecorderNoDeps, {});
+      const s = yield* Story.make(RecorderNoDeps, tapped);
 
-      s.send(RecorderMessage.ClickedStart())
-        .send(RecorderMessage.BeganTake({ key, recordedAt }))
+      s.send(RecorderMessage.BeganTake({ key, recordedAt }))
         .send(RecorderMessage.RequestedClose())
         .expectNone();
       assert.strictEqual(s.model.phase._tag, "Recording");
@@ -175,7 +172,7 @@ describe("the recorder", () => {
 
   it.effect("discards a ready take and goes back to the notes", () =>
     Effect.gen(function* discards() {
-      const s = yield* Story.make(RecorderNoDeps, {});
+      const s = yield* Story.make(RecorderNoDeps, tapped);
 
       ready(s)
         .send(RecorderMessage.ClickedDiscard())
@@ -193,10 +190,9 @@ describe("the recorder", () => {
     "guards a failed take's rescue until it's closed, and retries with a new take",
     () =>
       Effect.gen(function* rescues() {
-        const s = yield* Story.make(RecorderNoDeps, {});
+        const s = yield* Story.make(RecorderNoDeps, tapped);
 
-        s.send(RecorderMessage.ClickedStart())
-          .send(RecorderMessage.BeganTake({ key, recordedAt }))
+        s.send(RecorderMessage.BeganTake({ key, recordedAt }))
           .send(RecorderMessage.ClickedStop())
           .send(RecorderMessage.StoppedTake())
           .send(RecorderMessage.FailedTake({ reason: "No sound.", rescue }));
@@ -223,7 +219,7 @@ describe("the recorder", () => {
   );
 
   it("ignores a take's late reports once it was discarded", () => {
-    const s = Story.start(RecorderNoDeps, {});
+    const s = Story.start(RecorderNoDeps, tapped);
 
     ready(s)
       .send(RecorderMessage.ClickedDiscard())
@@ -242,7 +238,7 @@ describe("the recorder", () => {
 
     const { states } = Story.explore(
       RecorderNoDeps,
-      {},
+      { startsAtOnce: false },
       {
         commands: [
           [KeepTake, { error: ["offline"], success: [noteId] }],

@@ -173,6 +173,7 @@ export const AppNoDeps = Html.component({
   message: AppMessage,
   model: Schema.Struct({
     menuOpen: Schema.Boolean,
+    navigated: Schema.Boolean,
     route: AppRoute,
     searchOpen: Schema.Boolean,
   }),
@@ -191,6 +192,7 @@ export const AppNoDeps = Html.component({
   ],
   init: ($) => ({
     menuOpen: false,
+    navigated: false,
     route: $.props.route,
     searchOpen: false,
   }),
@@ -200,7 +202,8 @@ export const AppNoDeps = Html.component({
     ),
   ],
   update: {
-    ChangedRoute: ($, { route }) => $.evolve({ route: () => route }),
+    ChangedRoute: ($, { route }) =>
+      $.evolve({ navigated: true, route: () => route }),
     ChangedSearch: ($, { text }) =>
       isTimeline($.model.route)
         ? $.run(
@@ -292,7 +295,10 @@ export const AppNoDeps = Html.component({
                 viewer: value,
               },
             }),
-            Recorder(h, { key: "recorder" })
+            Recorder(h, {
+              key: "recorder",
+              props: { startsAtOnce: model.navigated },
+            })
           );
         }
 

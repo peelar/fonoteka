@@ -173,6 +173,7 @@
 
   & > * {
     flex: 1;
+    min-width: max-content;
     max-width: 11rem;
   }
 }

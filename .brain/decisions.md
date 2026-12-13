@@ -690,3 +690,11 @@ Each entry records one decision, the rule that drove it, and what would reverse 
 - Entries above this one keep the names they were written under. `apps/cli/CHANGELOG.md` keeps its history; only its heading changed, because Changesets appends under it.
 - Rejected: keeping a `murmur` command beside `fonoteka` (nothing installs the bin onto a PATH; people run `node fonoteka/dist/cli.js` or the container); a `FONOTEKA_DATA_VOLUME` setting to point Compose at the old volume (a permanent knob for a one-time move).
 - Remove when: two releases after the one that carries this change, drop `withFormerNames`, the notice, the Compose fallbacks, the locale fallback, and the export-folder rename together.
+
+## D-77 Tapping Record starts recording; opening the page at `#/record` does not
+
+- Status: accepted, requested by owner (2026-12-13).
+- Decision: the record button (floating on phones, in the top bar on desktop) opens the recorder already asking for the microphone. The sheet stays for the clock, Stop, and the choice to keep or discard. `App` marks its model `navigated` on the first route change and passes it to `Recorder` as `startsAtOnce`.
+- A page that boots at `#/record` (a reload, a restored tab, a bookmark) shows the sheet with a short Record button instead, because no one has tapped anything in that page yet and a microphone must not turn on by itself.
+- Evidence: `apps/web/test/record-view.test.ts` covers both arrivals through `App`.
+- Reverse when: accidental taps on the floating button turn out to be common (then give a running take a one-tap discard before restoring the extra step).
