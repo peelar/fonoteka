@@ -698,3 +698,11 @@ Each entry records one decision, the rule that drove it, and what would reverse 
 - A page that boots at `#/record` (a reload, a restored tab, a bookmark) shows the sheet with a short Record button instead, because no one has tapped anything in that page yet and a microphone must not turn on by itself.
 - Evidence: `apps/web/test/record-view.test.ts` covers both arrivals through `App`.
 - Reverse when: accidental taps on the floating button turn out to be common (then give a running take a one-tap discard before restoring the extra step).
+
+## D-78 The page policy allows inline style attributes, not inline style elements
+
+- Status: accepted, requested by owner (2026-12-13).
+- Why: `effect/ui/kit` positions dialogs, drawers, and menus through `style` attributes. `style-src 'self'` dropped them, so a dialog's portal showed as a 15 px bordered box in the middle of the screen. Vite's dev server sends no policy, so this was visible only in what `serve` ships.
+- Decision: the Content-Security-Policy in `apps/cli/src/surfaces.ts` adds `style-src-attr 'unsafe-inline'`. `style-src 'self'` still refuses `<style>` elements and other origins' stylesheets, and `script-src 'self'` is unchanged.
+- Rejected: `style-src 'unsafe-inline'` (also admits `<style>` elements); repeating the kit's styles in our CSS (copies its internals, and its values change at run time); hashes (the values are computed per element).
+- Reverse when: the kit applies these styles through the CSSOM, which the policy never blocks.

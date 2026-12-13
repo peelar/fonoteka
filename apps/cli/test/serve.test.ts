@@ -94,6 +94,9 @@ describe("serve", () => {
         expect(page.headers["content-security-policy"]).toContain(
           "font-src 'self'"
         );
+        expect(page.headers["content-security-policy"]).toContain(
+          "style-src 'self'; style-src-attr 'unsafe-inline'"
+        );
         expect(page.headers["cache-control"]).toBe("no-store");
         const html = yield* page.text;
         expect(html).not.toContain('type="password"');

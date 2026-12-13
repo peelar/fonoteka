@@ -1083,6 +1083,7 @@ body {
   padding: 24px;
   border-radius: var(--radius-surface);
   background: var(--paper-raised);
+  color: var(--ink);
   box-shadow: var(--shadow-float);
 }
 
