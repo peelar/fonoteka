@@ -68,105 +68,129 @@ const topBar = <M>(
   model: { readonly menuOpen: boolean; readonly searchOpen: boolean }
 ) => {
   const items = menuItems(viewer);
+  const searchActive = model.searchOpen || (query !== null && query !== "");
 
-  return h.header
-    .class("topbar")
-    .attr("data-search-open", model.searchOpen ? "" : undefined)
-    .children(
-      h.a
-        .class("wordmark")
-        .attr("href", AppRoute.Home.href())
-        .children("Fonoteka"),
-      query === null
-        ? h.span.class("spacer")
-        : h.search.class("search").children(
-            icon(h, "search", 20),
-            h.input
-              .class("search-input")
-              .attrs({
-                "aria-label": t.app.searchNotes,
-                autocomplete: "off",
-                enterkeyhint: "search",
-                placeholder: t.app.searchNotes,
-                type: "search",
-              })
-              .value(query)
-              .on("input", ({ value }) =>
-                AppMessage.ChangedSearch({ text: value })
+  return h.div.class("app-bar").children(
+    h.header
+      .class("topbar")
+      .attr("data-search-open", model.searchOpen ? "" : undefined)
+      .children(
+        h.a
+          .class("wordmark")
+          .attr("href", AppRoute.Home.href())
+          .children("Fonoteka"),
+        query === null
+          ? h.span.class("spacer")
+          : h.search.class("search").children(
+              icon(h, "search", 20),
+              h.input
+                .class("search-input")
+                .attrs({
+                  "aria-label": t.app.searchNotes,
+                  autocomplete: "off",
+                  enterkeyhint: "search",
+                  placeholder: t.app.searchNotes,
+                  type: "search",
+                })
+                .value(query)
+                .on("input", ({ value }) =>
+                  AppMessage.ChangedSearch({ text: value })
+                )
+            )
+      ),
+    h.nav
+      .class("nav-actions")
+      .attr("aria-label", "Fonoteka")
+      .children(
+        query === null
+          ? h.a
+              .class("nav-action nav-home")
+              .attr("href", AppRoute.Home.href())
+              .children(
+                icon(h, "back", 22),
+                h.span.class("nav-action-label").children(t.timeline.notes)
               )
-          ),
-      query === null
-        ? null
-        : h.button
-            .class("icon-button search-toggle")
-            .attrs({
-              "aria-expanded": model.searchOpen ? "true" : "false",
-              "aria-label": t.app.search,
-              type: "button",
-            })
-            .on("click", AppMessage.ToggledSearch())
-            .children(icon(h, "search", 22)),
-      h.a
-        .class("record")
-        .attrs({
-          "aria-label": t.app.recordNote,
-          href: AppRoute.Record.href(),
-        })
-        .children(
-          h.i.class("record-dot"),
-          h.span.class("record-label").children(t.app.record),
-          icon(h, "mic", 22)
-        ),
-      Menu(h, {
-        key: "account",
-        onEmit: (event) => {
-          if (Predicate.isTagged(event, "Picked")) {
-            return AppMessage.PickedMenuItem({ value: event.value });
-          }
-
-          if (Predicate.isTagged(event, "RequestedOpen")) {
-            return AppMessage.OpenedMenu();
-          }
-
-          return Predicate.isTagged(event, "RequestedClose")
-            ? AppMessage.ClosedMenu()
-            : undefined;
-        },
-        props: { align: "end", items, open: model.menuOpen },
-        view: (menu) =>
-          h.div.class("account").children(
-            menu
-              .trigger({
-                element: h.button.class("avatar").attrs({
-                  "aria-label": t.app.account(viewer.name),
-                  type: "button",
-                }),
+          : h.button
+              .class("nav-action search-toggle")
+              .attrs({
+                "aria-expanded": model.searchOpen ? "true" : "false",
+                "aria-label": t.app.search,
+                type: "button",
               })
-              .children(viewer.name.slice(0, 1).toUpperCase()),
-            menu.positioner(h.div.class("menu-positioner")).children(
-              menu.popup(h.div.class("menu")).children(
-                items.map((item) =>
-                  item.href === null
-                    ? menu
-                        .item({
-                          element: h.div.class("menu-item"),
-                          value: item.value,
-                        })
-                        .children(item.label)
-                    : menu
-                        .linkItem({
-                          element: h.a
-                            .class("menu-item")
-                            .attr("href", item.href),
-                          value: item.value,
-                        })
-                        .children(item.label)
+              .attr("data-active", searchActive ? "" : undefined)
+              .on("click", AppMessage.ToggledSearch())
+              .children(
+                icon(h, "search", 22),
+                h.span.class("nav-action-label").children(t.app.search)
+              ),
+        h.a
+          .class("record")
+          .attrs({
+            "aria-label": t.app.recordNote,
+            href: AppRoute.Record.href(),
+          })
+          .children(
+            h.i.class("record-dot"),
+            h.span.class("record-label").children(t.app.record)
+          ),
+        Menu(h, {
+          key: "account",
+          onEmit: (event) => {
+            if (Predicate.isTagged(event, "Picked")) {
+              return AppMessage.PickedMenuItem({ value: event.value });
+            }
+
+            if (Predicate.isTagged(event, "RequestedOpen")) {
+              return AppMessage.OpenedMenu();
+            }
+
+            return Predicate.isTagged(event, "RequestedClose")
+              ? AppMessage.ClosedMenu()
+              : undefined;
+          },
+          props: { align: "end", items, open: model.menuOpen, sideOffset: 6 },
+          view: (menu) =>
+            h.div.class("account").children(
+              menu
+                .trigger({
+                  element: h.button.class("avatar-trigger").attrs({
+                    "aria-label": t.app.account(viewer.name),
+                    type: "button",
+                  }),
+                })
+                .children(
+                  h.span
+                    .class("avatar")
+                    .children(viewer.name.slice(0, 1).toUpperCase()),
+                  h.span
+                    .class("nav-action-label")
+                    .children(t.app.accountSettings)
+                ),
+              menu.positioner(h.div.class("menu-positioner")).children(
+                menu.popup(h.div.class("menu")).children(
+                  items.map((item) =>
+                    item.href === null
+                      ? menu
+                          .item({
+                            element: h.div.class("menu-item"),
+                            value: item.value,
+                          })
+                          .children(item.label)
+                      : menu
+                          .linkItem({
+                            element: h.a
+                              .class("menu-item")
+                              .attr("href", item.href),
+                            value: item.value,
+                          })
+                          .children(item.label)
+                  )
                 )
               )
-            )
-          ),
-      })
-    );
+            ),
+        })
+      )
+  );
 };
 
 export const AppNoDeps = Html.component({

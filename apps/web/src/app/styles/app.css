@@ -25,7 +25,7 @@ body {
     env(safe-area-inset-left, 0px);
 }
 
-.topbar {
+.app-bar {
   flex: none;
   display: flex;
   align-items: center;
@@ -33,6 +33,21 @@ body {
   height: 68px;
   padding: 0 28px;
   border-bottom: 1px solid var(--line);
+}
+
+.topbar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .wordmark {
@@ -116,7 +131,11 @@ body {
   color: var(--danger);
 }
 
-.search-toggle {
+.nav-action {
+  display: none;
+}
+
+.nav-action-label {
   display: none;
 }
 
@@ -153,7 +172,7 @@ body {
 
   .filters .pill:not([data-active]):hover,
   .segment[aria-checked="false"]:hover,
-  .avatar:hover {
+  .avatar-trigger:hover .avatar {
     background: var(--paper-hover);
   }
 }
@@ -164,15 +183,20 @@ body {
   transform: scale(0.97);
 }
 
-.record .icon-mic {
-  display: none;
-}
-
 .record-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: currentColor;
+}
+
+.avatar-trigger {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
 }
 
 .avatar {
@@ -187,7 +211,7 @@ body {
   place-items: center;
 }
 
-.avatar[data-popup-open] {
+.avatar-trigger[data-popup-open] .avatar {
   background: var(--paper-sunk);
 }
 
@@ -202,7 +226,6 @@ body {
 
 .menu {
   width: 190px;
-  margin-top: 6px;
   padding: 6px;
   background: var(--paper-raised);
   border: 1px solid var(--line);
@@ -1229,16 +1252,28 @@ body {
 }
 
 @media (max-width: 1023px) {
+  .app-bar {
+    display: contents;
+  }
+
   .topbar {
+    order: 0;
+    flex: none;
     flex-wrap: wrap;
+    justify-content: center;
     height: auto;
-    min-height: 64px;
-    padding: 10px 16px 10px 20px;
-    gap: 4px;
+    min-height: 52px;
+    padding: 10px 16px;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar .spacer {
+    display: none;
   }
 
   .wordmark {
-    margin-right: auto;
+    font-size: 25px;
   }
 
   .search {
@@ -1246,40 +1281,101 @@ body {
     order: 10;
     flex-basis: 100%;
     max-width: none;
-    margin: 6px 0 2px;
+    margin: 4px 0 0;
   }
 
   .topbar[data-search-open] .search {
     display: flex;
   }
 
-  .search-toggle {
+  .panes,
+  .settings {
+    order: 1;
+  }
+
+  .nav-actions {
+    order: 2;
+    flex: none;
     display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--paper-raised);
   }
 
-  .record {
-    width: var(--tap);
-    padding: 0;
-    margin-left: 4px;
-  }
-
-  .record-dot,
-  .record-label {
+  .app:has(.panes[data-open]) .nav-actions {
     display: none;
   }
 
-  .record .icon-mic {
-    display: block;
-    width: 22px;
-    height: 22px;
+  .nav-action {
+    justify-self: start;
+    min-width: 64px;
+    min-height: var(--tap);
+    padding: 4px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-soft);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
   }
 
-  .list-end {
-    min-height: calc(24px + env(safe-area-inset-bottom, 0px));
+  .nav-action[data-active] {
+    color: var(--accent);
+  }
+
+  .nav-action-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .record {
+    justify-self: center;
+    height: 48px;
+    min-width: 132px;
+    padding: 0 24px;
+    font-size: 16px;
+  }
+
+  .account {
+    justify-self: end;
+  }
+
+  .avatar-trigger {
+    min-width: 64px;
+    min-height: var(--tap);
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .avatar-trigger[data-popup-open] {
+    color: var(--ink);
   }
 
   .avatar {
-    margin-left: 8px;
+    width: 24px;
+    height: 24px;
+    background: var(--paper-sunk);
+    color: var(--ink);
+    font-size: 12px;
+  }
+
+  .list-end {
+    min-height: 24px;
   }
 
   .panes {

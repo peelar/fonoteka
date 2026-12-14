@@ -712,3 +712,11 @@ Each entry records one decision, the rule that drove it, and what would reverse 
 - The floating microphone covered durations and sharing labels in the timeline and could sit over the transcript. The header stays visible while either pane scrolls and has space for a 44 px microphone button.
 - Record still starts on the first tap (D-77). The player stays at the bottom of the phone screen. The selected desktop row uses a raised background and shadow, and the transcript heading groups its editing controls.
 - Reverse when one-handed capture proves difficult from the header and a bottom control can keep the reading area clear.
+
+## D-80 Put phone navigation and Record in a bottom action bar
+
+- Status: accepted, requested by owner (2026-12-14); reverses D-79's phone header placement while keeping the note-reader polish from `be3e9fb` and `24fcc3e`.
+- Why: a floating bottom-right button covered durations, sharing labels, and transcripts (D-79), while a 44 px header icon was too small and hard to reach one-handed for the main action of a voice-note app.
+- Decision: below `1024px`, `.topbar` becomes a quiet centered `Fonoteka.` masthead (expanding the search bar directly underneath it when Search is opened, above the on-screen keyboard), and `.nav-actions` sits as a grounded flex footer (`Search` or `Notes` · centered 48 px `● Record` pill · `Account` menu with `sideOffset: 6` so it flips upward cleanly). Because the scrolling timeline and settings panes sit in the flex region above `.nav-actions`, nothing overlaps. Opening a note (`.panes[data-open]`) hides `.nav-actions` so the docked `.player` owns the bottom rail cleanly. Desktop keeps the single top bar unchanged.
+- Evidence: `apps/web/test/settings-page.test.ts` covers toggling search, active search state, the Record link, and the Notes link outside the timeline.
+- Reverse when: the bottom bar takes too much vertical height on small phones (then consider a single-button bottom dock or a timeline-only centered floating pill).

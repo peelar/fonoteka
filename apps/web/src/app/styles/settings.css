@@ -5,6 +5,12 @@
   padding: 28px 28px calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
+@media (max-width: 1023px) {
+  .settings {
+    padding: 24px 20px;
+  }
+}
+
 .settings-page {
   width: min(var(--measure), 100%);
   margin: 0 auto;
