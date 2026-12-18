@@ -720,3 +720,10 @@ Each entry records one decision, the rule that drove it, and what would reverse 
 - Decision: below `1024px`, `.topbar` becomes a quiet centered `Fonoteka.` masthead (expanding the search bar directly underneath it when Search is opened, above the on-screen keyboard), and `.nav-actions` sits as a grounded flex footer (`Search` or `Notes` · centered 48 px `● Record` pill · `Account` menu with `sideOffset: 6` so it flips upward cleanly). Because the scrolling timeline and settings panes sit in the flex region above `.nav-actions`, nothing overlaps. Opening a note (`.panes[data-open]`) hides `.nav-actions` so the docked `.player` owns the bottom rail cleanly. Desktop keeps the single top bar unchanged.
 - Evidence: `apps/web/test/settings-page.test.ts` covers toggling search, active search state, the Record link, and the Notes link outside the timeline.
 - Reverse when: the bottom bar takes too much vertical height on small phones (then consider a single-button bottom dock or a timeline-only centered floating pill).
+
+## D-81 The correction guard also checks that a changed word resembles the word it replaces
+
+- Status: accepted, from an owner report (2026-12-18); tightens D-62's guard.
+- Found: a family note opened with "Ezra nie jest groźny" where the audio says "Karmel". D-62's guard asked only that a changed word share a stem with a dictionary term, so a correction that swapped any word for a dictionary word passed. Which step wrote "Ezra" on that note (the transcriber's dictionary prompt or the corrector) was not checked; the guard had the hole either way.
+- Decision: `acceptedCorrection` also requires the changed word to sound like the original word. Both are lowercased, stripped of diacritics (and ł → l), and the edit distance between them must be at most half the longer word's length. Ignasz→Ignaś (1 of 6), bezry→Ezry (1 of 5), and Ezra→Ezry (1 of 4) still pass. Karmel→Ezra (5 of 6) and kto→Ezry (4 of 4) do not, so the note keeps the model's transcript.
+- Reverse when: the logs show the guard rejecting real mishearings whose spelling is far from the term (then compare sounds, not letters).

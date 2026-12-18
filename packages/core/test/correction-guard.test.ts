@@ -37,6 +37,27 @@ it.effect("refuses any change that is not a dictionary word", () =>
   })
 );
 
+it.effect(
+  "refuses to swap a word for a dictionary word it does not resemble",
+  () =>
+    Effect.sync(() => {
+      expect(
+        acceptedCorrection(
+          "Karmel nie jest groźny. Nie pamiętał bezry.",
+          "Ezra nie jest groźny. Nie pamiętał Ezry.",
+          dictionary
+        )
+      ).toBeNull();
+      expect(
+        acceptedCorrection(
+          "Karmel nie jest groźny.",
+          "Karmel nie jest Gabi.",
+          dictionary
+        )
+      ).toBeNull();
+    })
+);
+
 it.effect("reports nothing when the correction changed nothing", () =>
   Effect.sync(() => {
     expect(acceptedCorrection(misheard, misheard, dictionary)).toBeNull();
@@ -53,7 +74,22 @@ const Word = Schema.Literals([
   "mamusią",
   "kto",
   "to.",
+  "Karmel",
+  "Ezra",
 ]);
+
+const fixes = [
+  "bezry → Ezry",
+  "bezry → Ezra",
+  "Ezra → Ezry",
+  "Ezry → Ezra",
+  "Ignasz → Ignaś",
+  "Ignasz → Ignasia",
+  "Ignaś → Ignasz",
+  "Ignaś → Ignasia",
+  "Ignasia → Ignasz",
+  "Ignasia → Ignaś",
+];
 
 it.effect.prop(
   "an accepted correction differs only in words that share a dictionary stem",
@@ -79,7 +115,7 @@ it.effect.prop(
 
       for (const [index, word] of words.entries()) {
         if (word !== before[index]) {
-          expect(["Ignaś", "Ignasia", "Ignasz", "Ezry"]).toContain(word);
+          expect(fixes).toContain(`${before[index] ?? ""} → ${word}`);
         }
       }
     })

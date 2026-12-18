@@ -10,6 +10,42 @@ const punctuationOf = (word: string) =>
 
 const stemOf = (word: string) => word.toLocaleLowerCase().slice(0, STEM_LENGTH);
 
+const plain = (word: string) =>
+  word
+    .toLocaleLowerCase()
+    .normalize("NFD")
+    .replaceAll(/\p{M}/gu, "")
+    .replaceAll("ł", "l");
+
+const distance = (from: string, to: string) => {
+  let previous = Array.from({ length: to.length + 1 }, (_, index) => index);
+
+  for (let row = 0; row < from.length; row += 1) {
+    const current = [row + 1];
+
+    for (let column = 0; column < to.length; column += 1) {
+      current.push(
+        Math.min(
+          (previous[column + 1] ?? 0) + 1,
+          (current[column] ?? 0) + 1,
+          (previous[column] ?? 0) + (from[row] === to[column] ? 0 : 1)
+        )
+      );
+    }
+
+    previous = current;
+  }
+
+  return previous[to.length] ?? 0;
+};
+
+const soundsAlike = (original: string, word: string) => {
+  const from = plain(original);
+  const to = plain(word);
+
+  return distance(from, to) * 2 <= Math.max(from.length, to.length);
+};
+
 const formOfTerm = (word: string, dictionary: Dictionary) =>
   dictionary.some((term) =>
     term.length < STEM_LENGTH || word.length < STEM_LENGTH
@@ -43,7 +79,8 @@ export const acceptedCorrection = (
     if (
       punctuationOf(word) !== punctuationOf(original) ||
       letters === "" ||
-      !formOfTerm(letters, dictionary)
+      !formOfTerm(letters, dictionary) ||
+      !soundsAlike(lettersOf(original), letters)
     ) {
       return null;
     }
