@@ -34,11 +34,11 @@ export const en = {
     tags: "Tags",
   },
   audience: {
-    family: {
-      description: "Everyone in this workspace",
-      label: "Family",
-      menuLabel: "Share to family",
-      short: "Family",
+    collection: {
+      description: "Everyone in this workspace can listen",
+      label: "Shared collection",
+      menuLabel: "Share to collection",
+      short: "Shared",
     },
     link: {
       description: "Anyone you send it to can listen, no account needed",
@@ -227,9 +227,9 @@ export const en = {
     retranscribing: "Transcribing again…",
     share: "Share",
     shareSharedByLink: "Share, shared by link",
-    shareSharedToFamily: "Share, shared to family",
+    shareSharedToCollection: "Share, shared to collection",
     sharedByLink: "Shared by link",
-    sharedToFamily: "Shared to family",
+    sharedToCollection: "Shared to collection",
     tags: "Tags",
     title: "Note",
     transcript: "Transcript",
@@ -254,6 +254,7 @@ export const en = {
     transcribing: "Transcribing",
   },
   record: {
+    audience: "Who can listen?",
     captureFailed: (reason: string) =>
       `${reason} Your recording is still here; keep it again to retry.`,
     couldntPrepare: "Fonoteka couldn't prepare this recording.",
@@ -272,7 +273,6 @@ export const en = {
     noRecorder:
       "This browser can't record audio. An up-to-date Safari, Firefox, or Chrome can.",
     noSound: "No sound reached the microphone. Try again.",
-    onlyMe: "Only me",
     overUploadLimit: "This recording exceeds Fonoteka's 32 MiB upload limit.",
     preparing: "Preparing",
     startRecording: "Record",

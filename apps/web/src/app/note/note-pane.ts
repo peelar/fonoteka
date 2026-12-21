@@ -479,7 +479,7 @@ export const NotePaneNoDeps = Html.component({
                   "aria-label": {
                     link: t.note.shareSharedByLink,
                     private: t.note.share,
-                    workspace: t.note.shareSharedToFamily,
+                    workspace: t.note.shareSharedToCollection,
                   }[audience.value],
                   "data-active": shared ? "" : undefined,
                   type: "button",
@@ -498,7 +498,7 @@ export const NotePaneNoDeps = Html.component({
                   {
                     link: t.note.sharedByLink,
                     private: t.note.privateNote,
-                    workspace: t.note.sharedToFamily,
+                    workspace: t.note.sharedToCollection,
                   }[audience.value]
                 ),
                 menu.radioGroup(h.div.class("share-menu-group")).children(

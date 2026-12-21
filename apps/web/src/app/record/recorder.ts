@@ -10,8 +10,13 @@ import { FonotekaBrowser } from "../../client/fonoteka-browser/services/fonoteka
 import { t } from "../../client/i18n/messages.js";
 import { icon } from "../components/icon.js";
 import { durationLabel } from "../lib/time.js";
+import { CAPTURE_AUDIENCES } from "../note/note-view.js";
 import { AppRoute } from "../routes.js";
-import { IdempotencyKeySchema, KeepTake } from "./keep-take.js";
+import {
+  IdempotencyKeySchema,
+  KeepTake,
+  VisibilitySchema,
+} from "./keep-take.js";
 import { Microphone } from "./microphone.js";
 import { RecordTake, TakeReport } from "./record-take.js";
 import { Takes } from "./takes.js";
@@ -33,8 +38,8 @@ export const RecorderPhase = UiSchema.TaggedEnum({
     ...draft,
     capturing: Schema.Boolean,
     error: Schema.NullOr(Schema.String),
-    onlyMe: Schema.Boolean,
     url: Schema.String,
+    visibility: VisibilitySchema,
   },
   Recording: { ...draft, seconds: Schema.Int, stopping: Schema.Boolean },
   Requesting: {},
@@ -52,12 +57,12 @@ export const RecorderMessage = UiSchema.TaggedEnum({
     reason: Schema.String,
     rescue: Schema.NullOr(Schema.String),
   },
+  PickedAudience: { visibility: VisibilitySchema },
   PreparedTake: { url: Schema.String },
   RequestedClose: {},
   StoppedTake: {},
   SucceededKeep: { noteId: NoteIdSchema },
   TickedClock: { seconds: Schema.Int },
-  ToggledOnlyMe: { checked: Schema.Boolean },
 });
 
 export const holdsAudio = (phase: typeof RecorderPhase.Type) =>
@@ -137,7 +142,7 @@ export const RecorderNoDeps = Html.component({
           key: phase.key,
           recordedAt: phase.recordedAt,
           take: $.model.take,
-          visibility: phase.onlyMe ? "private" : "workspace",
+          visibility: phase.visibility,
         }).pipe(
           Command.match({
             onFailure: (reason) => RecorderMessage.FailedKeep({ reason }),
@@ -177,6 +182,10 @@ export const RecorderNoDeps = Html.component({
         ? $.evolve({ phase: RecorderPhase.Failed({ reason, rescue }) })
         : $.model;
     },
+    PickedAudience: ($, { visibility }) =>
+      Predicate.isTagged($.model.phase, "Ready") && !$.model.phase.capturing
+        ? $.evolve({ phase: { ...$.model.phase, visibility } })
+        : $.model,
     PreparedTake: ($, { url }) =>
       Predicate.isTagged($.model.phase, "Preparing")
         ? $.evolve({
@@ -184,9 +193,9 @@ export const RecorderNoDeps = Html.component({
               capturing: false,
               error: null,
               key: $.model.phase.key,
-              onlyMe: true,
               recordedAt: $.model.phase.recordedAt,
               url,
+              visibility: "private",
             }),
           })
         : $.model,
@@ -215,10 +224,6 @@ export const RecorderNoDeps = Html.component({
     TickedClock: ($, { seconds }) =>
       Predicate.isTagged($.model.phase, "Recording")
         ? $.evolve({ phase: { ...$.model.phase, seconds } })
-        : $.model,
-    ToggledOnlyMe: ($, { checked }) =>
-      Predicate.isTagged($.model.phase, "Ready") && !$.model.phase.capturing
-        ? $.evolve({ phase: { ...$.model.phase, onlyMe: checked } })
         : $.model,
   },
   view: (h, model) => {
@@ -272,16 +277,36 @@ export const RecorderNoDeps = Html.component({
             preload: "metadata",
             src: current.url,
           }),
-          h.label.class("record-sheet-privacy").children(
-            h.input
-              .attr("type", "checkbox")
-              .checked(current.onlyMe)
-              .disabled(current.capturing)
-              .on("change", ({ checked }) =>
-                RecorderMessage.ToggledOnlyMe({ checked })
-              ),
-            icon(h, "lock", 14),
-            t.record.onlyMe
+          h.fieldset.class("record-sheet-audience").children(
+            h.legend.children(t.record.audience),
+            CAPTURE_AUDIENCES.map((option) =>
+              h.label.class("share-item").children(
+                h.span
+                  .class("share-item-icon")
+                  .children(icon(h, option.icon, 18)),
+                h.span
+                  .class("share-item-copy")
+                  .children(
+                    h.span.class("share-item-title").children(option.label),
+                    h.span.class("share-item-desc").children(option.description)
+                  ),
+                h.input
+                  .attrs({
+                    name: "record-audience",
+                    type: "radio",
+                    value: option.value,
+                  })
+                  .checked(current.visibility === option.value)
+                  .disabled(current.capturing)
+                  .on("change", ({ checked }) =>
+                    checked
+                      ? RecorderMessage.PickedAudience({
+                          visibility: option.value,
+                        })
+                      : undefined
+                  )
+              )
+            )
           ),
           current.error === null
             ? null

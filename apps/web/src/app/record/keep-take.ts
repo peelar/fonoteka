@@ -2,7 +2,11 @@ import { captureNoteContract } from "@fonoteka/core/contracts";
 import { Effect, Schema } from "effect";
 import { Command } from "effect/ui";
 
-import { NoteIdSchema, NotesTag } from "../../client/domain/note.js";
+import {
+  NoteIdSchema,
+  NoteSchema,
+  NotesTag,
+} from "../../client/domain/note.js";
 import { CaptureNote } from "../../client/fonoteka-browser/commands/capture-note.js";
 import { describeFailure, t } from "../../client/i18n/messages.js";
 import { Takes } from "./takes.js";
@@ -10,7 +14,7 @@ import { Takes } from "./takes.js";
 export const IdempotencyKeySchema =
   captureNoteContract.input.fields.idempotencyKey;
 
-export const VisibilitySchema = Schema.Literals(["private", "workspace"]);
+export const VisibilitySchema = NoteSchema.fields.visibility;
 
 export class KeepTake extends Command.Service<KeepTake>()("record/KeepTake", {
   args: {

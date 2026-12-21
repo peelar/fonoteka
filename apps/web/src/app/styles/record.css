@@ -208,13 +208,39 @@
   font-size: var(--text-sm);
 }
 
-.record-sheet-privacy {
-  display: inline-flex;
-  align-items: center;
+.record-sheet-audience {
+  display: grid;
   gap: var(--space-1);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-  cursor: pointer;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: start;
+
+  & legend {
+    margin-bottom: var(--space-1);
+    color: var(--ink-soft);
+    font-size: var(--text-sm);
+  }
+
+  & .share-item {
+    display: flex;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+
+    &:has(:checked) {
+      background: var(--paper-sunk);
+    }
+
+    &:hover:not(:has(:disabled)) {
+      background: var(--paper-hover);
+    }
+
+    &:has(:disabled) {
+      cursor: progress;
+    }
+  }
 
   & input {
     margin: 0;

@@ -1067,7 +1067,8 @@ body {
   place-items: center;
 }
 
-.share-item[aria-checked="true"] .share-item-icon {
+.share-item[aria-checked="true"] .share-item-icon,
+.share-item:has(:checked) .share-item-icon {
   background: var(--accent-wash);
   color: var(--accent);
 }

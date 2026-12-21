@@ -46,11 +46,11 @@ export const pl: Messages = {
     tags: "Tagi",
   },
   audience: {
-    family: {
-      description: "Wszyscy w tej przestrzeni",
-      label: "Rodzina",
-      menuLabel: "Udostępnij rodzinie",
-      short: "Rodzina",
+    collection: {
+      description: "Każdy w tej przestrzeni może odsłuchać notatkę",
+      label: "Wspólna kolekcja",
+      menuLabel: "Udostępnij we wspólnej kolekcji",
+      short: "Wspólna",
     },
     link: {
       description: "Każdy, komu wyślesz link, może posłuchać bez konta",
@@ -244,9 +244,9 @@ export const pl: Messages = {
     retranscribing: "Ponowna transkrypcja…",
     share: "Udostępnij",
     shareSharedByLink: "Udostępnij, udostępniona przez link",
-    shareSharedToFamily: "Udostępnij, udostępniona rodzinie",
+    shareSharedToCollection: "Udostępnij, we wspólnej kolekcji",
     sharedByLink: "Udostępniona przez link",
-    sharedToFamily: "Udostępniona rodzinie",
+    sharedToCollection: "We wspólnej kolekcji",
     tags: "Tagi",
     title: "Notatka",
     transcript: "Transkrypcja",
@@ -271,6 +271,7 @@ export const pl: Messages = {
     transcribing: "Transkrypcja",
   },
   record: {
+    audience: "Kto może odsłuchać?",
     captureFailed: (reason: string) =>
       `${reason} Nagranie wciąż tu jest; zachowaj je ponownie, aby spróbować jeszcze raz.`,
     couldntPrepare: "Fonoteka nie mogła przygotować tego nagrania.",
@@ -289,7 +290,6 @@ export const pl: Messages = {
     noRecorder:
       "Ta przeglądarka nie potrafi nagrywać dźwięku. Aktualne Safari, Firefox lub Chrome to potrafią.",
     noSound: "Do mikrofonu nie dotarł żaden dźwięk. Spróbuj ponownie.",
-    onlyMe: "Tylko ja",
     overUploadLimit:
       "To nagranie przekracza limit przesyłania Fonoteki (32 MiB).",
     preparing: "Przygotowywanie",

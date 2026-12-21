@@ -71,9 +71,9 @@ describe("the recorder", () => {
           capturing: false,
           error: null,
           key,
-          onlyMe: true,
           recordedAt,
           url,
+          visibility: "private",
         })
       );
 
@@ -98,19 +98,21 @@ describe("the recorder", () => {
     })
   );
 
-  it.effect("shares a take with the workspace when Only me is unticked", () =>
-    Effect.gen(function* shares() {
-      const s = yield* Story.make(RecorderNoDeps, tapped);
+  it.effect(
+    "shares a take with the workspace when Shared collection is picked",
+    () =>
+      Effect.gen(function* shares() {
+        const s = yield* Story.make(RecorderNoDeps, tapped);
 
-      ready(s)
-        .send(RecorderMessage.ToggledOnlyMe({ checked: false }))
-        .send(RecorderMessage.ClickedKeep())
-        .expectExact(KeepTake);
-      assert.deepInclude(s.pending[0]?.command.args, {
-        visibility: "workspace",
-      });
-      s.resolve(KeepTake, noteId).resolve(Router.Replace, "navigated");
-    })
+        ready(s)
+          .send(RecorderMessage.PickedAudience({ visibility: "workspace" }))
+          .send(RecorderMessage.ClickedKeep())
+          .expectExact(KeepTake);
+        assert.deepInclude(s.pending[0]?.command.args, {
+          visibility: "workspace",
+        });
+        s.resolve(KeepTake, noteId).resolve(Router.Replace, "navigated");
+      })
   );
 
   it.effect(
@@ -129,9 +131,9 @@ describe("the recorder", () => {
             capturing: false,
             error: t.record.captureFailed("Fonoteka is out of reach."),
             key,
-            onlyMe: true,
             recordedAt,
             url,
+            visibility: "private",
           })
         );
         assert.deepStrictEqual(s.subscriptions, [blocked]);
@@ -280,7 +282,7 @@ describe("the recorder", () => {
           RecorderMessage.PreparedTake({ url }),
           RecorderMessage.FailedTake({ reason: "No sound.", rescue }),
           RecorderMessage.ClickedKeep(),
-          RecorderMessage.ToggledOnlyMe({ checked: false }),
+          RecorderMessage.PickedAudience({ visibility: "workspace" }),
           RecorderMessage.ClickedDiscard(),
           RecorderMessage.RequestedClose(),
         ],
@@ -301,6 +303,7 @@ describe("the recorder", () => {
             before.phase.capturing
           ) {
             assert.strictEqual(after.phase.key, before.phase.key);
+            assert.strictEqual(after.phase.visibility, before.phase.visibility);
           }
         },
       }

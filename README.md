@@ -27,7 +27,7 @@ Voice memo apps bury recordings in a list of `New Recording 47.m4a`. Most dictat
 Fonoteka keeps the recording, on a machine you own, for everyone in the house.
 
 - **The recording is the record.** Audio is saved before any model runs and is never changed. Transcripts, titles, and tags are derived from it and carry the name of the model that wrote them. When a better model arrives, transcribe the same recording again.
-- **Private by default, shared by choice.** A note you record is yours alone. Other accounts cannot open it, admins included. Choose **Share to family** when everyone should hear it, or make a link for one note when a grandparent without an account should.
+- **Private by default, shared by choice.** A note you record is yours alone. Other accounts cannot open it, admins included. Choose **Shared collection** before keeping a recording when everyone in your workspace should hear it, or make a link for someone without an account.
 - **The voice stays first.** The waveform player stays on screen while you read the transcript, with scrubbing and 1x, 1.5x, and 2x playback.
 - **Recording never becomes homework.** Fonoteka does not turn what you said into tasks, reminders, or a daily digest. It writes the note down and gets out of the way.
 - **One server, your files.** One Node process, one data directory, one SQLite database per workspace, one WAV file per note. No external queue and no Fonoteka cloud to sign up for. One command writes the whole archive as Markdown files with the recordings beside them, readable without Fonoteka.
@@ -44,7 +44,7 @@ Each person in the house has an account and their own private notes. The timelin
   <img alt="A private note with the Share menu open: Only me, Share to family, and Share to anyone with a link. The timeline beside it opens with two notes new from the family and one from a year ago today." src="docs/screenshots/desktop-share.png" width="100%" />
 </p>
 
-**Share to anyone with a link** gives you an address to send yourself. Whoever opens it hears that one recording and reads its transcript, with no account and no way into the rest of the archive. Making a link also shares the note with the family. A note has one link at a time: make a new one and the old address stops working, or pick **Share to family** or **Only me** to switch it off. The person you send it to must be able to reach your server.
+**Share to anyone with a link** gives you an address to send yourself. Whoever opens it hears that one recording and reads its transcript, with no account and no way into the rest of the archive. Making a link also shares the note with the workspace. A note has one link at a time: make a new one and the old address stops working, or pick **Share to collection** or **Only me** to switch it off. The person you send it to must be able to reach your server.
 
 Privacy holds between accounts in the app. Whoever runs the server holds the files, and the CLI and MCP server on that machine read every note.
 

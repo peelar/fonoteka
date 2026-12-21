@@ -39,7 +39,9 @@ const saving = HtmlLocator.role("button", { name: "Saving" });
 
 const discard = HtmlLocator.role("button", { name: "Discard" });
 
-const onlyMe = HtmlLocator.role("checkbox", { name: "Only me" });
+const onlyMe = HtmlLocator.role("radio", { name: /^Only me/u });
+
+const collection = HtmlLocator.role("radio", { name: /^Shared collection/u });
 
 const clock = Locator.className("record-sheet-clock");
 
@@ -89,9 +91,13 @@ describe("the record sheet", () => {
           .toHaveAttribute("src", "blob:take")
           .expect(onlyMe)
           .toBeChecked()
-          .change(onlyMe, { checked: false })
+          .expect(collection)
+          .toBeChecked(false)
+          .change(collection, { checked: true })
           .expect(onlyMe)
           .toBeChecked(false)
+          .expect(collection)
+          .toBeChecked()
           .click(keep)
           .expectExact(KeepTake)
           .expect(saving)
@@ -99,6 +105,8 @@ describe("the record sheet", () => {
           .expect(discard)
           .toBeDisabled()
           .expect(onlyMe)
+          .toBeDisabled()
+          .expect(collection)
           .toBeDisabled()
           .fail(KeepTake, "Fonoteka is out of reach.")
           .expect(alert)

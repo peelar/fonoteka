@@ -102,7 +102,7 @@ const open = (
 
 describe("the note pane", () => {
   it.effect(
-    "shares a private note with the family through the Share dropdown",
+    "shares a private note with the collection through the Share dropdown",
     () =>
       Effect.gen(function* authorShares() {
         const s = yield* open(alex, privateNote);
@@ -126,7 +126,7 @@ describe("the note pane", () => {
           .expect(HtmlLocator.role("menuitemradio", { name: /Only me/u }))
           .toHaveAttribute("aria-checked", "true")
           .expect(
-            HtmlLocator.role("menuitemradio", { name: /Share to family/u })
+            HtmlLocator.role("menuitemradio", { name: /Share to collection/u })
           )
           .toHaveAttribute("aria-checked", "false")
           .expect(linkOption)
@@ -165,7 +165,7 @@ describe("the note pane", () => {
   );
 
   it.effect(
-    "makes a link for a private note, shows it to copy, and switches it off when the author picks the family",
+    "makes a link for a private note, shows it to copy, and switches it off when the author picks the collection",
     () =>
       Effect.gen(function* authorSharesByLink() {
         const s = yield* open(alex, privateNote);
@@ -210,7 +210,7 @@ describe("the note pane", () => {
           .expect(linkOption)
           .toHaveAttribute("aria-checked", "true")
           .expect(
-            HtmlLocator.role("menuitemradio", { name: /Share to family/u })
+            HtmlLocator.role("menuitemradio", { name: /Share to collection/u })
           )
           .toHaveAttribute("aria-checked", "false")
           .childEmit(
@@ -231,7 +231,7 @@ describe("the note pane", () => {
           .expect(linkField)
           .toBeAbsent()
           .expect(shareButton)
-          .toHaveText("Family");
+          .toHaveText("Shared");
       })
   );
 
@@ -240,13 +240,15 @@ describe("the note pane", () => {
       const s = yield* open(alex, sharedNote);
 
       s.expect(shareButton)
-        .toHaveText("Family")
+        .toHaveText("Shared")
         .childEmit(
           Menu,
           "share",
           MenuEvents.RequestedOpen({ reason: "trigger-press", triggerId: null })
         )
-        .expect(HtmlLocator.role("menuitemradio", { name: /Share to family/u }))
+        .expect(
+          HtmlLocator.role("menuitemradio", { name: /Share to collection/u })
+        )
         .toHaveAttribute("aria-checked", "true")
         .childEmit(
           Menu,
@@ -271,7 +273,7 @@ describe("the note pane", () => {
 
       s.expect(shareButton)
         .toBeAbsent()
-        .expect(Locator.text("Family"))
+        .expect(Locator.text("Shared collection"))
         .toExist()
         .expect(HtmlLocator.role("button", { name: "Delete note" }))
         .toBeAbsent();

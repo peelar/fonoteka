@@ -727,3 +727,9 @@ Each entry records one decision, the rule that drove it, and what would reverse 
 - Found: a family note opened with "Ezra nie jest groźny" where the audio says "Karmel". D-62's guard asked only that a changed word share a stem with a dictionary term, so a correction that swapped any word for a dictionary word passed. Which step wrote "Ezra" on that note (the transcriber's dictionary prompt or the corrector) was not checked; the guard had the hole either way.
 - Decision: `acceptedCorrection` also requires the changed word to sound like the original word. Both are lowercased, stripped of diacritics (and ł → l), and the edit distance between them must be at most half the longer word's length. Ignasz→Ignaś (1 of 6), bezry→Ezry (1 of 5), and Ezra→Ezry (1 of 4) still pass. Karmel→Ezra (5 of 6) and kto→Ezry (4 of 4) do not, so the note keeps the model's transcript.
 - Reverse when: the logs show the guard rejecting real mishearings whose spelling is far from the term (then compare sounds, not letters).
+
+## D-82 Choose the audience before keeping a recording
+
+- Decision: the recorder shows Only me and Shared collection together before Keep. Every new take starts at Only me. The recorder and the Share menu use the same audience descriptions; link sharing remains a separate action on a saved note.
+- Shared collection means everyone in the workspace, whether they are family, friends, or colleagues. The recorder sends the existing visibility value to `captureNote`; the vault remains the authority for who can read a note. No existing note changes audience.
+- Revisit when a group needs independent audiences in one workspace. Define collection membership and access before adding a collection picker; tags alone do not restrict who can listen.

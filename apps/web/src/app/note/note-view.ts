@@ -14,17 +14,17 @@ export interface AudienceOption {
   readonly value: Audience;
 }
 
-const ONLY_ME: AudienceOption = {
+const ONLY_ME = {
   ...t.audience.onlyMe,
   icon: "lock",
   value: "private",
-};
+} as const satisfies AudienceOption;
 
-const FAMILY: AudienceOption = {
-  ...t.audience.family,
+const COLLECTION = {
+  ...t.audience.collection,
   icon: "users",
   value: "workspace",
-};
+} as const satisfies AudienceOption;
 
 const ANYONE_WITH_LINK: AudienceOption = {
   ...t.audience.link,
@@ -32,14 +32,15 @@ const ANYONE_WITH_LINK: AudienceOption = {
   value: "link",
 };
 
+export const CAPTURE_AUDIENCES = [ONLY_ME, COLLECTION] as const;
+
 export const AUDIENCES: readonly AudienceOption[] = [
-  ONLY_ME,
-  FAMILY,
+  ...CAPTURE_AUDIENCES,
   ANYONE_WITH_LINK,
 ];
 
 const sharedAudience = (note: Note) =>
-  note.sharedByLink ? ANYONE_WITH_LINK : FAMILY;
+  note.sharedByLink ? ANYONE_WITH_LINK : COLLECTION;
 
 export const audienceOf = (note: Note) =>
   note.visibility === "private" ? ONLY_ME : sharedAudience(note);
