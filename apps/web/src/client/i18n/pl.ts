@@ -68,24 +68,29 @@ export const pl: Messages = {
     },
   },
   auth: {
+    checkingInvitation: "Sprawdzamy zaproszenie…",
     createAccount: "Utwórz konto",
     creatingAccount: "Tworzenie konta",
     email: "E-mail",
     firstAccount:
-      "Nikt nie ma jeszcze konta. Utwórz konto administratora; pozostałe osoby zaprosisz z Ustawień.",
-    invited: "Masz zaproszenie. Wybierz, jak będziesz się logować.",
+      "Utwórz pierwsze konto administratora w swoim archiwum nagrań. Po zalogowaniu możesz zaprosić inne osoby w Ustawieniach.",
+    invited:
+      "Załóż konto, żeby posłuchać nagrań ze wspólnej kolekcji i nagrać własne opowieści.",
+    invitedBy: (name: string) => `${name} zaprasza Cię do Fonoteki`,
     name: "Imię",
     newPassword: "Nowe hasło",
     noAccount:
       "Nie masz konta? Poproś osobę, która prowadzi tę Fonotekę, o link z zaproszeniem.",
     password: "Hasło",
     passwordHint: (min: number) => `Co najmniej ${characters(min)}.`,
+    privateNotes: "Nagrania są prywatne, dopóki ich nie udostępnisz.",
     resetLede: "Wybierz nowe hasło. Pozostałe urządzenia zostaną wylogowane.",
     saving: "Zapisywanie",
     setPassword: "Ustaw hasło",
     signIn: "Zaloguj się",
     signInLede: "Zaloguj się do swoich notatek.",
     signingIn: "Logowanie",
+    welcome: "Witaj w Fonotece",
   },
   common: {
     backToNotes: "Wróć do notatek",
@@ -140,7 +145,7 @@ export const pl: Messages = {
       `Fonoteka nie mogła teraz odpowiedzieć (HTTP ${status}). Spróbuj ponownie za chwilę.`,
     invitationEmailMismatch: "To zaproszenie jest dla innego adresu e-mail.",
     invitationNotFound:
-      "Ten link z zaproszeniem jest nieznany, już użyty lub wygasł. Poproś administratora o nowy.",
+      "To zaproszenie jest już nieważne. Poproś osobę, która Cię zaprosiła, o nowy link.",
     noteNotFound: "Tej notatki już nie ma.",
     outOfReach:
       "Fonoteka jest poza zasięgiem. Sprawdź połączenie i spróbuj ponownie.",

@@ -137,6 +137,7 @@ const describeOverHttp = Effect.fn("describeOverHttp")(
 const Described = Schema.Struct({
   email: Schema.NullOr(Schema.String),
   firstAccount: Schema.Boolean,
+  inviterName: Schema.NullOr(Schema.String),
 });
 
 const clients = { issued: 0 };
@@ -594,6 +595,13 @@ describe("browser sessions", () => {
 
       expect(invitation.path).toBe(`/#/invite/${invitation.token}`);
 
+      const description = yield* describeOverHttp(invitation.token);
+      expect(yield* description.json).toEqual({
+        email: null,
+        firstAccount: false,
+        inviterName: "ada",
+      });
+
       const self = yield* send(
         HttpClientRequest.make("DELETE")(`/browser/admin/people/${admin.id}`),
         { cookie: admin.cookie, origin }
@@ -602,6 +610,23 @@ describe("browser sessions", () => {
       expect(
         (yield* Schema.decodeUnknownEffect(Tagged)(yield* self.json))._tag
       ).toBe("CannotRemoveYourself");
+    }).pipe(Effect.provide(app))
+  );
+
+  it.effect("names the sole admin on an operator invitation", () =>
+    Effect.gen(function* operatorInvitation() {
+      yield* join("admin", "ada@example.com");
+
+      const { token } = yield* invitePerson
+        .handler({ role: "member" })
+        .pipe(Effect.provide(Approval.allowAll));
+
+      const described = yield* describeOverHttp(token);
+      expect(yield* described.json).toEqual({
+        email: null,
+        firstAccount: false,
+        inviterName: "ada",
+      });
     }).pipe(Effect.provide(app))
   );
 
@@ -625,10 +650,14 @@ describe("browser sessions", () => {
 
       expect(
         yield* Schema.decodeUnknownEffect(Described)(yield* described.json)
-      ).toEqual({ email: "ada@example.com", firstAccount: true });
+      ).toEqual({
+        email: "ada@example.com",
+        firstAccount: true,
+        inviterName: null,
+      });
       expect(
         yield* Schema.decodeUnknownEffect(Described)(yield* nextDescribed.json)
-      ).toEqual({ email: null, firstAccount: false });
+      ).toEqual({ email: null, firstAccount: false, inviterName: null });
       expect(
         (yield* Schema.decodeUnknownEffect(Tagged)(yield* used.json))._tag
       ).toBe("InvitationNotFound");
@@ -658,7 +687,7 @@ describe("browser sessions", () => {
 
         expect(
           yield* Schema.decodeUnknownEffect(Described)(yield* described.json)
-        ).toEqual({ email: null, firstAccount: true });
+        ).toEqual({ email: null, firstAccount: true, inviterName: null });
 
         const stale = yield* acceptOverHttp(
           Option.getOrThrow(first).token,

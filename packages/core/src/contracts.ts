@@ -277,13 +277,14 @@ export const acceptInvitationContract = defineContract("acceptInvitation", {
 export const describeInvitationContract = defineContract("describeInvitation", {
   annotations: { idempotent: true, readOnly: true },
   description:
-    "Read what an invitation link offers before accepting it: the only address that may accept it, if any, and whether it creates the workspace's first account.",
+    "Read what an invitation link offers before accepting it: who invited you, the allowed email address, and whether it creates the workspace's first account.",
   failure: Schema.Union([InvitationNotFound, VaultUnavailable]),
   http: { method: "POST", path: "/invitations/describe" },
   input: Schema.Struct({ token: InvitationTokenSchema }),
   output: Schema.Struct({
     email: Schema.NullOr(EmailSchema),
     firstAccount: Schema.Boolean,
+    inviterName: Schema.NullOr(PersonNameSchema),
   }),
 });
 

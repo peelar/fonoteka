@@ -46,11 +46,12 @@ const notFound = new InvitationNotFound({
   workspace: Schema.decodeSync(WorkspaceIdSchema)("home"),
 });
 
-const plainInvitation = { email: null, firstAccount: false };
+const plainInvitation = { email: null, firstAccount: false, inviterName: null };
 
 const opened = (invitation: {
   readonly email: string | null;
   readonly firstAccount: boolean;
+  readonly inviterName: string | null;
 }) =>
   Effect.gen(function* open() {
     const s = yield* HtmlScene.make(WelcomePageNoDeps, { token });
@@ -171,7 +172,11 @@ describe("the invitation page", () => {
 describe("what the invitation says about itself", () => {
   it.effect("greets the first admin instead of saying they were invited", () =>
     Effect.gen(function* firstAdmin() {
-      const s = yield* opened({ email: null, firstAccount: true });
+      const s = yield* opened({
+        email: null,
+        firstAccount: true,
+        inviterName: null,
+      });
 
       s.expect(Locator.text(t.auth.firstAccount))
         .toExist()
@@ -185,9 +190,12 @@ describe("what the invitation says about itself", () => {
       const s = yield* opened({
         email: "ada@example.com",
         firstAccount: false,
+        inviterName: "Ada",
       });
 
-      s.expect(email)
+      s.expect(Locator.text(t.auth.invitedBy("Ada")))
+        .toExist()
+        .expect(email)
         .toHaveValue("ada@example.com")
         .expect(email)
         .toHaveAttribute("readonly", "")
@@ -210,7 +218,9 @@ describe("what the invitation says about itself", () => {
 
       s.loadFailed("invitation", notFound)
         .expect(alert)
-        .toHaveText(t.errors.invitationNotFound);
+        .toHaveText(t.errors.invitationNotFound)
+        .expect(create)
+        .toBeAbsent();
     })
   );
 });

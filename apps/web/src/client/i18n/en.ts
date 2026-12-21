@@ -56,24 +56,29 @@ export const en = {
     },
   },
   auth: {
+    checkingInvitation: "Checking your invitation…",
     createAccount: "Create account",
     creatingAccount: "Creating your account",
     email: "Email",
     firstAccount:
-      "Nobody has an account yet. Create the admin account; you'll invite everyone else from Settings.",
-    invited: "You’ve been invited. Choose how you’ll sign in.",
+      "Create the first admin account for your voice archive. You can invite others from Settings once you’re signed in.",
+    invited:
+      "Create your account to listen to shared voice notes and record your own stories.",
+    invitedBy: (name: string) => `${name} invites you to join Fonoteka`,
     name: "Name",
     newPassword: "New password",
     noAccount:
       "No account? Ask whoever runs this Fonoteka for an invitation link.",
     password: "Password",
     passwordHint: (min: number) => `At least ${min} characters.`,
+    privateNotes: "Notes stay private until you share them.",
     resetLede: "Choose a new password. You’ll be signed out everywhere else.",
     saving: "Saving",
     setPassword: "Set password",
     signIn: "Sign in",
     signInLede: "Sign in to your notes.",
     signingIn: "Signing in",
+    welcome: "Welcome to Fonoteka",
   },
   common: {
     backToNotes: "Back to notes",
@@ -125,7 +130,7 @@ export const en = {
     invitationEmailMismatch:
       "This invitation is for a different email address.",
     invitationNotFound:
-      "This invitation link is unknown, already used, or expired. Ask an admin for a new one.",
+      "This invitation is no longer valid. Ask the person who invited you for a new link.",
     noteNotFound: "This note is no longer in the vault.",
     outOfReach:
       "Fonoteka is out of reach. Check your connection and try again.",

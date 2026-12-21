@@ -144,7 +144,9 @@ it.layer(
           expect(again._tag).toBe("InvitationNotFound");
           expect(yield* people.count(workspace)).toBe(1);
           expect(
-            Option.isNone(yield* people.invitedEmail(workspace, token, NOW))
+            Option.isNone(
+              yield* people.pendingInvitation(workspace, token, NOW)
+            )
           ).toBe(true);
         })
       )
@@ -172,7 +174,13 @@ it.layer(
 
           const second = yield* invite("member");
           const refused = yield* Effect.flip(accept(second, "ada@example.com"));
-          const usable = yield* people.invitedEmail(workspace, second, NOW);
+
+          const usable = yield* people.pendingInvitation(
+            workspace,
+            second,
+            NOW
+          );
+
           const member = yield* accept(second, "grace@example.com", NOW + 1);
 
           expect(refused._tag).toBe("EmailTaken");

@@ -36,11 +36,19 @@ export class People extends Context.Service<
     readonly withdrawSetupInvitations: (
       workspace: WorkspaceId
     ) => Effect.Effect<void, VaultUnavailable>;
-    readonly invitedEmail: (
+    readonly pendingInvitation: (
       workspace: WorkspaceId,
       tokenSha256: string,
       at: number
-    ) => Effect.Effect<Option.Option<string | null>, VaultUnavailable>;
+    ) => Effect.Effect<
+      Option.Option<{
+        readonly createdAt: number;
+        readonly email: string | null;
+        readonly invitedBy: string | null;
+        readonly inviterName: string | null;
+      }>,
+      VaultUnavailable
+    >;
     readonly accept: (
       workspace: WorkspaceId,
       acceptance: Acceptance

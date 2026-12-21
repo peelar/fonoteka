@@ -733,3 +733,9 @@ Each entry records one decision, the rule that drove it, and what would reverse 
 - Decision: the recorder shows Only me and Shared collection together before Keep. Every new take starts at Only me. The recorder and the Share menu use the same audience descriptions; link sharing remains a separate action on a saved note.
 - Shared collection means everyone in the workspace, whether they are family, friends, or colleagues. The recorder sends the existing visibility value to `captureNote`; the vault remains the authority for who can read a note. No existing note changes audience.
 - Revisit when a group needs independent audiences in one workspace. Define collection membership and access before adding a collection picker; tags alone do not restrict who can listen.
+
+## D-83 Welcome people to the voice collection
+
+- The invitation page introduces the shared collection and explains that recordings start private. First-time setup explains the admin role. Show the form only after the server confirms the link so people with a used or expired invitation get the next step before entering personal details.
+- A valid link shows the inviting person’s current display name. For operator links without a recorded sender, use the admin name only if that admin is the sole remaining account that predates the invitation. Otherwise use a neutral welcome. Revisit this rule if operators can choose a sender.
+- Each description reads one pending invitation and at most two people in creation order. SQLite EXPLAIN QUERY PLAN on a local workspace used the unique token index, the people primary key for the left join, and people_by_created for the two-row limit.

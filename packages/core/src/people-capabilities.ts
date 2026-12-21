@@ -103,14 +103,16 @@ const runAcceptInvitation = Effect.fn("acceptInvitation")(
     const at = yield* Clock.currentTimeMillis;
     const tokenSha256 = yield* digest(token);
     const address = email.toLowerCase();
-    const invited = yield* people.invitedEmail(workspace, tokenSha256, at);
+    const invited = yield* people.pendingInvitation(workspace, tokenSha256, at);
 
     if (Option.isNone(invited)) {
       return yield* new InvitationNotFound({ workspace });
     }
 
-    if (invited.value !== null && invited.value !== address) {
-      return yield* new InvitationEmailMismatch({ invited: invited.value });
+    if (invited.value.email !== null && invited.value.email !== address) {
+      return yield* new InvitationEmailMismatch({
+        invited: invited.value.email,
+      });
     }
 
     return yield* people.accept(workspace, {
@@ -131,7 +133,7 @@ const runDescribeInvitation = Effect.fn("describeInvitation")(
     const people = yield* People;
     const at = yield* Clock.currentTimeMillis;
 
-    const invited = yield* people.invitedEmail(
+    const invited = yield* people.pendingInvitation(
       workspace,
       yield* digest(token),
       at
@@ -141,9 +143,22 @@ const runDescribeInvitation = Effect.fn("describeInvitation")(
       return yield* new InvitationNotFound({ workspace });
     }
 
+    const invitation = invited.value;
+    const accounts = yield* people.list(workspace, 2);
+    const [first, second] = accounts;
+
+    const operatorName =
+      invitation.invitedBy === null &&
+      first?.role === "admin" &&
+      first.createdAt <= invitation.createdAt &&
+      (second === undefined || second.createdAt > invitation.createdAt)
+        ? first.name
+        : null;
+
     return {
-      email: invited.value,
-      firstAccount: (yield* people.count(workspace)) === 0,
+      email: invitation.email,
+      firstAccount: first === undefined,
+      inviterName: invitation.inviterName ?? operatorName,
     };
   }
 );

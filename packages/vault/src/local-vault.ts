@@ -277,10 +277,6 @@ export const localVaultLayer = (options: LocalVaultOptions) =>
           withDatabase(workspace, "save an invitation", ({ people: store }) =>
             store.invite(invitation)
           ),
-        invitedEmail: (workspace, tokenSha256, at) =>
-          withDatabase(workspace, "read an invitation", ({ people: store }) =>
-            store.invitedEmail(tokenSha256, at)
-          ),
         issueReset: (workspace, reset) =>
           withDatabase(
             workspace,
@@ -294,6 +290,10 @@ export const localVaultLayer = (options: LocalVaultOptions) =>
         lookup: (workspace, id) =>
           withDatabase(workspace, "read a person", ({ people: store }) =>
             store.lookup(id)
+          ),
+        pendingInvitation: (workspace, tokenSha256, at) =>
+          withDatabase(workspace, "read an invitation", ({ people: store }) =>
+            store.pendingInvitation(tokenSha256, at)
           ),
         remove: (workspace, id) =>
           withDatabase(workspace, "remove a person", ({ people: store }) =>

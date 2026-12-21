@@ -118,15 +118,21 @@ const buildPeopleStore = Effect.fn("PeopleStore.build")(
       )
       .pipe(Effect.asVoid);
 
-    const invitedEmail = (tokenSha256: string, at: number) =>
+    const pendingInvitation = (tokenSha256: string, at: number) =>
       db
-        .select({ email: invitations.email })
+        .select({
+          createdAt: invitations.createdAt,
+          email: invitations.email,
+          invitedBy: invitations.invitedBy,
+          inviterName: people.name,
+        })
         .from(invitations)
+        .leftJoin(people, eq(invitations.invitedBy, people.id))
         .where(pending(tokenSha256, at))
         .limit(1)
         .pipe(
           Effect.map(([row]) =>
-            row === undefined ? Option.none() : Option.some(row.email)
+            row === undefined ? Option.none() : Option.some(row)
           )
         );
 
@@ -290,10 +296,10 @@ const buildPeopleStore = Effect.fn("PeopleStore.build")(
       accept,
       count: countPeople,
       invite,
-      invitedEmail,
       issueReset,
       list,
       lookup,
+      pendingInvitation,
       remove,
       resetPassword,
       sessionOf,
