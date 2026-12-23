@@ -1,7 +1,6 @@
 import { expect, it } from "@effect/vitest";
 import { normalizeTags } from "@fonoteka/core";
 import { Effect, Schema } from "effect";
-import * as Arbitrary from "effect/Arbitrary";
 
 import {
   blankTag,
@@ -9,7 +8,6 @@ import {
   fromSaved,
   hasProblems,
   isDirty,
-  move,
   problemsOf,
   toDefinitions,
 } from "../src/app/tags/draft.js";
@@ -53,7 +51,6 @@ it.effect("starts clean from the saved tags, and notices any edit", () =>
       )
     ).toBe(true);
     expect(isDirty(draft.slice(0, 2), saved)).toBe(true);
-    expect(isDirty(move(draft, 0, 1), saved)).toBe(true);
     expect(isDirty([...draft, row("Kids")], saved)).toBe(true);
   })
 );
@@ -111,36 +108,4 @@ it.effect("trims what it sends and keeps the order on screen", () =>
       { description: "Parents", name: "Family" },
     ]);
   })
-);
-
-const Moves = Schema.Struct({
-  delta: Schema.Literals([-1, 1]),
-  from: Schema.Int.check(Schema.isBetween({ maximum: 6, minimum: -1 })),
-  size: Schema.Int.check(Schema.isBetween({ maximum: 5, minimum: 0 })),
-});
-
-it.effect.prop(
-  "moving a row never loses or duplicates one, and moving back undoes it",
-  { scenario: Arbitrary.schema(Moves) },
-  ({ scenario }) =>
-    Effect.sync(() => {
-      const items = Array.from({ length: scenario.size }, (_, index) => index);
-      const moved = move(items, scenario.from, scenario.delta);
-
-      expect(moved.toSorted((left, right) => left - right)).toEqual(items);
-
-      const inRange =
-        scenario.from >= 0 &&
-        scenario.from < items.length &&
-        scenario.from + scenario.delta >= 0 &&
-        scenario.from + scenario.delta < items.length;
-
-      if (inRange) {
-        expect(
-          move(moved, scenario.from + scenario.delta, -scenario.delta)
-        ).toEqual(items);
-      } else {
-        expect(moved).toEqual(items);
-      }
-    })
 );

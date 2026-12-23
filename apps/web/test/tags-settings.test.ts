@@ -11,7 +11,11 @@ import {
   TagsSettingsNoDeps,
 } from "../src/app/settings/tags-settings.js";
 import { MAX_TAGS } from "../src/app/tags/draft.js";
+import { NoteIdSchema } from "../src/client/domain/note.js";
+import type { TagSuggestions } from "../src/client/domain/tag-suggestion.js";
 import type { TaxonomyEntry } from "../src/client/domain/taxonomy.js";
+import { AcceptTagSuggestion } from "../src/client/fonoteka-admin/commands/accept-tag-suggestion.js";
+import { DismissTagSuggestion } from "../src/client/fonoteka-admin/commands/dismiss-tag-suggestion.js";
 import { SetTaxonomy } from "../src/client/fonoteka-admin/commands/set-taxonomy.js";
 
 const family: TaxonomyEntry = {
@@ -37,6 +41,33 @@ const home: TaxonomyEntry = {
 
 const saved: readonly TaxonomyEntry[] = [family, walks, home];
 
+const unavailable: TagSuggestions = {
+  minimumNotes: 6,
+  model: null,
+  scan: null,
+  suggestions: [],
+};
+
+const pets: TagSuggestions["suggestions"][number] = {
+  description: "Everything about the dog",
+  examples: [
+    {
+      id: NoteIdSchema.make("019b4a00-0000-7000-8000-000000000001"),
+      title: "Karmel ran away",
+    },
+  ],
+  name: "Karmel",
+  noteCount: 5,
+  tag: "karmel",
+};
+
+const waiting: TagSuggestions = {
+  minimumNotes: 6,
+  model: "suggester-test",
+  scan: { at: 1_760_000_000_000, failure: null, noteCount: 30 },
+  suggestions: [pets],
+};
+
 const save = HtmlLocator.role("button", { name: "Save" });
 
 const discard = HtmlLocator.role("button", { name: "Discard" });
@@ -45,18 +76,24 @@ const addTag = HtmlLocator.role("button", { name: "Add tag" });
 
 const status = Locator.className("tags-status");
 
-const fixedNames = Locator.className("tags-fixed");
+const fixedNames = Locator.className("tags-label");
 
 const descriptionOf = (name: string) =>
-  HtmlLocator.role("textbox", { name: `What belongs in ${name}` });
+  HtmlLocator.role("textbox", {
+    hidden: true,
+    name: `What belongs in ${name}`,
+  });
 
 const button = (name: string) => HtmlLocator.role("button", { name });
 
-const open = (tags: readonly TaxonomyEntry[]) =>
+const open = (
+  tags: readonly TaxonomyEntry[],
+  suggestions: TagSuggestions = unavailable
+) =>
   Effect.gen(function* openPage() {
     const s = yield* HtmlScene.make(TagsSettingsNoDeps, {});
 
-    return s.loaded("taxonomy", { tags });
+    return s.loaded("suggestions", suggestions).loaded("taxonomy", { tags });
   });
 
 describe("the tags settings", () => {
@@ -75,7 +112,8 @@ describe("the tags settings", () => {
     Effect.gen(function* loading() {
       const s = yield* HtmlScene.make(TagsSettingsNoDeps, {});
 
-      s.expect(Locator.text("Loading tags…"))
+      s.loaded("suggestions", unavailable)
+        .expect(Locator.text("Loading tags…"))
         .toExist()
         .loaded("taxonomy", { tags: saved })
         .expect(Locator.text("Loading tags…"))
@@ -87,14 +125,15 @@ describe("the tags settings", () => {
     Effect.gen(function* loadFailed() {
       const s = yield* HtmlScene.make(TagsSettingsNoDeps, {});
 
-      s.loadFailed(
-        "taxonomy",
-        new VaultUnavailable({
-          operation: "list tags",
-          reason: "disk",
-          workspace: WorkspaceIdSchema.make("home"),
-        })
-      )
+      s.loaded("suggestions", unavailable)
+        .loadFailed(
+          "taxonomy",
+          new VaultUnavailable({
+            operation: "list tags",
+            reason: "disk",
+            workspace: WorkspaceIdSchema.make("home"),
+          })
+        )
         .expect(HtmlLocator.role("alert"))
         .toHaveText(/aren.t answering/u)
         .click(button("Try again"))
@@ -181,38 +220,6 @@ describe("the tags settings", () => {
           .expect(save)
           .toBeDisabled(false);
       })
-  );
-
-  it.effect("moves tags up and down, but not past either end", () =>
-    Effect.gen(function* moves() {
-      const s = yield* open(saved);
-
-      s.expect(button("Move Family up"))
-        .toBeDisabled()
-        .expect(button("Move Home down"))
-        .toBeDisabled()
-        .expect(button("Move Walks up"))
-        .toBeDisabled(false)
-        .click(button("Move Home up"));
-
-      expect(s.all(fixedNames).map(Locator.textOf)).toEqual([
-        "Family",
-        "Home",
-        "Walks",
-      ]);
-
-      s.click(button("Move Family down"))
-        .expect(button("Move Walks down"))
-        .toBeDisabled()
-        .expect(button("Move Home up"))
-        .toBeDisabled();
-
-      expect(s.all(fixedNames).map(Locator.textOf)).toEqual([
-        "Home",
-        "Family",
-        "Walks",
-      ]);
-    })
   );
 
   it.effect("removes a tag", () =>
@@ -340,14 +347,97 @@ describe("the tags settings", () => {
   );
 });
 
-const Action = Schema.Literals([
-  "add",
-  "describe",
-  "down",
-  "name",
-  "remove",
-  "up",
-]);
+describe("suggested tags", () => {
+  it.effect("says how to turn suggestions on when no model is set up", () =>
+    Effect.gen(function* off() {
+      const s = yield* open(saved);
+
+      s.expect(Locator.text("Set FONOTEKA_TAG_SUGGESTER_API_KEY"))
+        .toExist()
+        .expect(button("Suggest now"))
+        .toBeAbsent();
+    })
+  );
+
+  it.effect("lists suggestions even before there are any tags", () =>
+    Effect.gen(function* firstTags() {
+      const s = yield* open([], waiting);
+
+      s.expect(HtmlLocator.role("listitem"))
+        .toHaveCount(1)
+        .expect(button("Add Karmel"))
+        .toExist()
+        .expect(Locator.text("No tags yet."))
+        .toBeAbsent();
+    })
+  );
+
+  it.effect("keeps an accepted tag when the list has unsaved edits", () =>
+    Effect.gen(function* acceptsIntoDraft() {
+      const karmel: TaxonomyEntry = {
+        description: pets.description,
+        name: pets.name,
+        tag: pets.tag,
+        tone: "4",
+      };
+
+      const s = yield* open(saved, waiting);
+
+      s.type(descriptionOf("Walks"), "Walks and hikes")
+        .click(button("Add Karmel"))
+        .expectExact(AcceptTagSuggestion)
+        .expect(save)
+        .toBeDisabled()
+        .resolve(AcceptTagSuggestion, { filed: 5, tag: karmel })
+        .loaded("suggestions", { ...waiting, suggestions: [] })
+        .loaded("taxonomy", { tags: [...saved, karmel] })
+        .expect(Locator.text("Added Karmel to 5 notes."))
+        .toExist()
+        .click(save)
+        .expectExact(SetTaxonomy);
+
+      expect(s.pending[0]?.command.args).toEqual({
+        payload: {
+          tags: [
+            { description: "Parents", name: "Family" },
+            { description: "Walks and hikes", name: "Walks" },
+            { description: "The house", name: "Home" },
+            { description: "Everything about the dog", name: "Karmel" },
+          ],
+        },
+      });
+
+      s.resolve(SetTaxonomy, { tags: [...saved, karmel] }).loaded("taxonomy", {
+        tags: [...saved, karmel],
+      });
+    })
+  );
+
+  it.effect("dismisses a suggestion and says why one could not be", () =>
+    Effect.gen(function* dismisses() {
+      const s = yield* open(saved, waiting);
+
+      s.click(button("Dismiss Karmel"))
+        .fail(DismissTagSuggestion, new Forbidden({ reason: "no" }))
+        .expect(
+          Locator.className("tags-failure").pipe(
+            Locator.and(HtmlLocator.role("alert")),
+            Locator.inside(Locator.className("suggestions-note"))
+          )
+        )
+        .toHaveText("That didn't work: Only an admin can do that.")
+        .click(button("Dismiss Karmel"))
+        .resolve(DismissTagSuggestion, { dismissed: true })
+        .loaded("suggestions", { ...waiting, suggestions: [] })
+        .expect(button("Add Karmel"))
+        .toBeAbsent()
+        .expect(Locator.text("No new tags to suggest"))
+        .toExist();
+    })
+  );
+});
+
+const Action = Schema.Literals(["add", "describe", "name", "remove"]);
 
 const rowAt = (index: number) =>
   Locator.make(`tag row ${index}`, (root) =>
@@ -383,7 +473,12 @@ it.effect.prop(
           s.click(addTag);
         } else if (count > 0 && action === "describe") {
           s.type(
-            inRow(HtmlLocator.role("textbox", { name: /^What belongs/u })),
+            inRow(
+              HtmlLocator.role("textbox", {
+                hidden: true,
+                name: /^What belongs/u,
+              })
+            ),
             `Edit ${pick}`
           );
         } else if (count > 0 && action === "name") {
@@ -399,10 +494,6 @@ it.effect.prop(
           }
         } else if (count > 0 && action === "remove") {
           s.click(inRow(HtmlLocator.role("button", { name: /^Remove/u })));
-        } else if (count > 1 && action === "up" && index > 0) {
-          s.click(inRow(HtmlLocator.role("button", { name: / up$/u })));
-        } else if (count > 1 && action === "down" && index < count - 1) {
-          s.click(inRow(HtmlLocator.role("button", { name: / down$/u })));
         }
       }
 

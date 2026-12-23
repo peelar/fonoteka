@@ -64,6 +64,20 @@ it.effect("needs no providers or keys for capture-only startup", () =>
   }).pipe(Effect.provide(configFor({})))
 );
 
+it.effect("a tag suggester key alone enables suggestions", () =>
+  Effect.gen(function* suggesterOnly() {
+    const config = yield* SelfHostConfig;
+    const suggester = Option.getOrThrow(config.tagSuggester);
+
+    expect(suggester.model).toBe("google/gemini-3.6-flash");
+    expect(suggester.baseUrl).toBe("https://openrouter.ai/api/v1");
+    expect(Option.isNone(config.jev)).toBe(true);
+    expect(Option.isNone(config.summarizer)).toBe(true);
+  }).pipe(
+    Effect.provide(configFor({ FONOTEKA_TAG_SUGGESTER_API_KEY: "suggest-key" }))
+  )
+);
+
 it.effect("a Jev key alone enables tags without enabling LLM text", () =>
   Effect.gen(function* keyOnly() {
     const config = yield* SelfHostConfig;

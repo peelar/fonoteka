@@ -132,9 +132,10 @@ Every model is optional and replaceable. Leave one unconfigured and recordings s
 | **Transcription** | `FONOTEKA_TRANSCRIBER_URL` | Any OpenAI-compatible speech-to-text endpoint; the quick start runs one locally |
 | **Dictionary correction** | `FONOTEKA_CORRECTOR_API_KEY` | OpenAI-compatible chat model (default: Gemini 3.6 Flash), allowed to change dictionary words only |
 | **Tags** | `FONOTEKA_JEV_API_KEY` | Jev 1.14, choosing from a tag list you write (no LLM calls) |
+| **Tag suggestions** | `FONOTEKA_TAG_SUGGESTER_API_KEY` | OpenAI-compatible chat model (default: Gemini 3.6 Flash), proposing tags for an admin to add |
 | **Titles and summaries** | `FONOTEKA_SUMMARIZER_API_KEY` | OpenAI-compatible chat model (default: DeepSeek V4.1 Flash) |
 
-The last three are off in the quick start. Their defaults are hosted endpoints, they receive the transcript and never the audio, and each stays off until you set its key.
+The last four are off in the quick start. Their defaults are hosted endpoints, they receive text and never the audio, and each stays off until you set its key.
 
 ---
 

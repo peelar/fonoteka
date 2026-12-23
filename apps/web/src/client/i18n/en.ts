@@ -142,6 +142,11 @@ export const en = {
     shareLinkNotFound:
       "This link no longer works. Ask the person who sent it for a new one.",
     signInRefused: "That email and password don't match.",
+    tagSuggestionFailed:
+      "The model that suggests tags didn't give a usable answer. Try again in a moment.",
+    tagSuggestionNotFound:
+      "This suggestion is gone. Reload the page to see the current ones.",
+    taxonomyFull: "There is no room for another tag. Remove one first.",
     tooManyAttempts: "Too many attempts. Wait a few seconds and try again.",
     vaultUnavailable:
       "Fonoteka's notes aren't answering. Try again in a moment.",
@@ -331,6 +336,30 @@ export const en = {
     kept: "Kept on a family's own Fonoteka server.",
     title: "Shared recording",
   },
+  suggestions: {
+    accept: (name: string) => `Add ${name}`,
+    accepted: (name: string, filed: number) =>
+      `Added ${name} to ${plural(filed, { one: "{n} note", other: "{n} notes" })}.`,
+    add: "Add",
+    dismiss: (name: string) => `Dismiss ${name}`,
+    failed: (reason: string) => `That didn't work: ${reason}`,
+    hint: "Suggestions come from your notes, private ones included. Only you see them.",
+    none: (day: string) => `No new tags to suggest. Last checked: ${day}.`,
+    notYet: "Your notes haven't been checked yet.",
+    scan: "Suggest now",
+    scanFailed: (reason: string) =>
+      `The last check for tags didn't finish: ${reason}`,
+    scanning: "Reading your notes…",
+    suggested: (count: number) =>
+      plural(count, {
+        one: "Suggested · {n} note",
+        other: "Suggested · {n} notes",
+      }),
+    tooFew: (minimum: number) =>
+      `Suggestions start once you have ${minimum} transcribed notes.`,
+    unavailable:
+      "Not set up on this server. Set FONOTEKA_TAG_SUGGESTER_API_KEY to use it.",
+  },
   tags: {
     addTag: "Add tag",
     backToNotes: "Back to notes",
@@ -342,8 +371,6 @@ export const en = {
       "No tags yet. Without tags, notes keep their transcript and are not filed.",
     lede: "Notes are filed under these tags once they are transcribed. Say what belongs in each so the right notes land in it.",
     loading: "Loading tags…",
-    moveDown: (name: string) => `Move ${name} down`,
-    moveUp: (name: string) => `Move ${name} up`,
     nameDuplicate: "Another tag already has this name.",
     nameFixed: "A tag's name can't change. Remove it and add a new one.",
     nameMissing: "Name this tag.",

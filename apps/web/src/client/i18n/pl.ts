@@ -157,6 +157,11 @@ export const pl: Messages = {
     shareLinkNotFound:
       "Ten link już nie działa. Poproś osobę, która go wysłała, o nowy.",
     signInRefused: "Nieprawidłowy e-mail lub hasło.",
+    tagSuggestionFailed:
+      "Model proponujący tagi nie dał użytecznej odpowiedzi. Spróbuj ponownie za chwilę.",
+    tagSuggestionNotFound:
+      "Tej propozycji już nie ma. Odśwież stronę, aby zobaczyć aktualne.",
+    taxonomyFull: "Nie ma miejsca na kolejny tag. Najpierw usuń któryś.",
     tooManyAttempts:
       "Zbyt wiele prób. Odczekaj kilka sekund i spróbuj ponownie.",
     vaultUnavailable:
@@ -352,6 +357,38 @@ export const pl: Messages = {
     kept: "Przechowywane w Fonotece na własnym serwerze pewnej rodziny.",
     title: "Udostępnione nagranie",
   },
+  suggestions: {
+    accept: (name: string) => `Dodaj ${name}`,
+    accepted: (name: string, filed: number) =>
+      `Dodano tag ${name} do ${plural(filed, {
+        few: "{n} notatek",
+        many: "{n} notatek",
+        one: "{n} notatki",
+        other: "{n} notatki",
+      })}.`,
+    add: "Dodaj",
+    dismiss: (name: string) => `Odrzuć ${name}`,
+    failed: (reason: string) => `Nie udało się: ${reason}`,
+    hint: "Propozycje pochodzą z Twoich notatek, także prywatnych. Widzisz je tylko Ty.",
+    none: (day: string) =>
+      `Brak nowych propozycji. Ostatnie sprawdzenie: ${day}.`,
+    notYet: "Twoje notatki nie zostały jeszcze sprawdzone.",
+    scan: "Zaproponuj teraz",
+    scanFailed: (reason: string) =>
+      `Ostatnie szukanie tagów nie powiodło się: ${reason}`,
+    scanning: "Czytanie notatek…",
+    suggested: (count: number) =>
+      plural(count, {
+        few: "Propozycja · {n} notatki",
+        many: "Propozycja · {n} notatek",
+        one: "Propozycja · {n} notatka",
+        other: "Propozycja · {n} notatki",
+      }),
+    tooFew: (minimum: number) =>
+      `Propozycje pojawią się, gdy liczba przepisanych notatek osiągnie ${minimum}.`,
+    unavailable:
+      "Nie skonfigurowano na tym serwerze. Ustaw FONOTEKA_TAG_SUGGESTER_API_KEY, aby z tego korzystać.",
+  },
   tags: {
     addTag: "Dodaj tag",
     backToNotes: "Wróć do notatek",
@@ -363,8 +400,6 @@ export const pl: Messages = {
       "Nie ma jeszcze tagów. Bez tagów notatki zachowują transkrypcję, ale nie są porządkowane.",
     lede: "Notatki trafiają do tych tagów po transkrypcji. Opisz, co należy do każdego z nich, żeby właściwe notatki trafiały we właściwe miejsce.",
     loading: "Wczytywanie tagów…",
-    moveDown: (name: string) => `Przesuń ${name} w dół`,
-    moveUp: (name: string) => `Przesuń ${name} w górę`,
     nameDuplicate: "Inny tag ma już tę nazwę.",
     nameFixed: "Nazwy tagu nie można zmienić. Usuń go i dodaj nowy.",
     nameMissing: "Nazwij ten tag.",

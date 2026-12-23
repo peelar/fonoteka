@@ -263,4 +263,46 @@ export const migrations = Migrator.fromRecord({
     `;
     yield* sql`DROP TABLE notes_fts`;
   }),
+  "0013_create_tag_suggestions": Effect.gen(function* createTagSuggestions() {
+    const sql = yield* SqlClient.SqlClient;
+
+    yield* sql`
+      CREATE TABLE tag_scans (
+        reader TEXT PRIMARY KEY,
+        scanned_at INTEGER NOT NULL,
+        note_count INTEGER NOT NULL,
+        failure TEXT
+      )
+    `;
+    yield* sql`
+      CREATE TABLE tag_suggestions (
+        reader TEXT NOT NULL,
+        tag TEXT NOT NULL,
+        name TEXT NOT NULL,
+        description TEXT NOT NULL,
+        model TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (reader, tag)
+      )
+    `;
+    yield* sql`
+      CREATE TABLE tag_suggestion_notes (
+        reader TEXT NOT NULL,
+        tag TEXT NOT NULL,
+        note_id TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        PRIMARY KEY (reader, tag, note_id)
+      )
+    `;
+    yield* sql`CREATE INDEX tag_suggestion_notes_by_note ON tag_suggestion_notes (note_id)`;
+    yield* sql`
+      CREATE TABLE dismissed_tags (
+        reader TEXT NOT NULL,
+        tag TEXT NOT NULL,
+        name TEXT NOT NULL,
+        PRIMARY KEY (reader, tag)
+      )
+    `;
+  }),
 });

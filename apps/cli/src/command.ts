@@ -4,8 +4,9 @@ import {
   ensureSetupInvitation,
   exportVault,
   NoteProcessor,
+  runDueTagScans,
 } from "@fonoteka/core";
-import { Console, Effect, Layer, Option } from "effect";
+import { Console, Effect, Layer, Option, Schedule } from "effect";
 import { Command, Flag } from "effect/cli";
 
 import { BrowserConfig } from "./browser-auth.js";
@@ -110,6 +111,11 @@ const serveCommand = Command.make(
           `fonoteka: no accounts yet. Open ${base}${setup.value.path} within 24 hours to create the admin account. Restarting the server replaces this link.`
         );
       }
+
+      yield* runDueTagScans(workspace).pipe(
+        Effect.repeat(Schedule.spaced("1 hour")),
+        Effect.forkChild
+      );
 
       return yield* Layer.launch(webServer(port, host));
     }).pipe(Effect.provide(BrowserConfig.layer))

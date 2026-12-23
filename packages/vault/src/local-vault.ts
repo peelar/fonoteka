@@ -132,6 +132,10 @@ export const localVaultLayer = (options: LocalVaultOptions) =>
       ) => withDatabase(workspace, operation, ({ store }) => use(store));
 
       const vault = Vault.of({
+        acceptTagSuggestion: (workspace, reader, tag) =>
+          withStore(workspace, "accept a suggested tag", (store) =>
+            store.acceptTagSuggestion(reader, tag)
+          ),
         deleteNote: (workspace, id) =>
           withStore(workspace, "delete a note", (store) =>
             store.deleteNote(id)
@@ -140,9 +144,17 @@ export const localVaultLayer = (options: LocalVaultOptions) =>
           withStore(workspace, "discard a transcript edit", (store) =>
             store.discardTranscriptEdit(id)
           ),
+        dismissTagSuggestion: (workspace, reader, tag) =>
+          withStore(workspace, "dismiss a suggested tag", (store) =>
+            store.dismissTagSuggestion(reader, tag)
+          ),
         editTranscript: (workspace, id, edit) =>
           withStore(workspace, "save a transcript edit", (store) =>
             store.editTranscript(id, edit)
+          ),
+        failTagScan: (workspace, reader, scan) =>
+          withStore(workspace, "record a failed tag scan", (store) =>
+            store.failTagScan(reader, scan)
           ),
         findAudioKey: (workspace, id) =>
           withStore(workspace, "read an audio key", (store) =>
@@ -168,6 +180,10 @@ export const localVaultLayer = (options: LocalVaultOptions) =>
           withStore(workspace, "list unfinished notes", (store) =>
             store.findUnfinished(limit)
           ),
+        finishTagScan: (workspace, reader, scan) =>
+          withStore(workspace, "save suggested tags", (store) =>
+            store.finishTagScan(reader, scan)
+          ),
         getDictionary: (workspace) =>
           withStore(workspace, "read the dictionary", (store) =>
             store.getDictionary()
@@ -177,6 +193,10 @@ export const localVaultLayer = (options: LocalVaultOptions) =>
         getSettings: (workspace) =>
           withStore(workspace, "read the settings", (store) =>
             store.getSettings()
+          ),
+        getTagSuggestions: (workspace, reader) =>
+          withStore(workspace, "read suggested tags", (store) =>
+            store.getTagSuggestions(reader)
           ),
         getTaxonomy: (workspace) =>
           withStore(workspace, "read the tags", (store) => store.getTaxonomy()),

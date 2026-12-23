@@ -1,8 +1,6 @@
 import type { Html } from "effect/ui/html";
 
 const STROKES = {
-  arrowDown: ["M12 5v14M6 13l6 6 6-6"],
-  arrowUp: ["M12 19V5M6 11l6-6 6 6"],
   back: ["M19 12H5M11 6l-6 6 6 6"],
   calendar: [
     "M4 10h16M8.5 3.5v4M15.5 3.5v4",

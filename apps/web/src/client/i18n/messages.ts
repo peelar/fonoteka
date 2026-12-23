@@ -22,6 +22,9 @@ const failureTexts = ({ errors }: Messages) => ({
   NoteNotFound: errors.noteNotFound,
   PasswordResetNotFound: errors.passwordResetNotFound,
   ShareLinkNotFound: errors.shareLinkNotFound,
+  TagSuggestionFailed: errors.tagSuggestionFailed,
+  TagSuggestionNotFound: errors.tagSuggestionNotFound,
+  TaxonomyFull: errors.taxonomyFull,
   VaultUnavailable: errors.vaultUnavailable,
 });
 

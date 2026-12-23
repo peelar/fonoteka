@@ -41,6 +41,10 @@ import {
 } from "./person.js";
 import { ProcessingFailed } from "./processing-failed.js";
 import { ShareLinkNotFound } from "./share-link-not-found.js";
+import { TagSuggestionFailed } from "./tag-suggestion-failed.js";
+import { TagSuggestionNotFound } from "./tag-suggestion-not-found.js";
+import { TagSuggestionsSchema } from "./tag-suggestion.js";
+import { TaxonomyFull } from "./taxonomy-full.js";
 import { TagListSchema, TaxonomyEntrySchema } from "./taxonomy.js";
 import { UnauthenticatedResponse } from "./unauthenticated.js";
 import { VaultUnavailable } from "./vault-unavailable.js";
@@ -200,6 +204,59 @@ export const setTaxonomyContract = defineContract("setTaxonomy", {
   input: Schema.Struct({ tags: TagListSchema }),
   output: Schema.Struct({ tags: Schema.Array(TaxonomyEntrySchema) }),
 });
+
+export const listTagSuggestionsContract = defineContract("listTagSuggestions", {
+  annotations: { idempotent: true, readOnly: true },
+  description:
+    "List the tags suggested to you from the notes you can read, with the notes each would file and when they were last scanned. Suggestions are not applied until you accept them.",
+  failure: VaultUnavailable,
+  http: { method: "GET", path: "/tag-suggestions" },
+  input: Schema.Struct({}),
+  output: TagSuggestionsSchema,
+});
+
+export const suggestTagsContract = defineContract("suggestTags", {
+  annotations: { openWorld: true },
+  description:
+    "Read your most recent notes now and suggest new tags for the subjects that keep coming back. Replaces the suggestions still waiting; dismissed ones do not return. Nothing is filed until you accept a suggestion.",
+  failure: Schema.Union([TagSuggestionFailed, VaultUnavailable]),
+  http: { method: "POST", path: "/tag-suggestions" },
+  input: Schema.Struct({}),
+  output: TagSuggestionsSchema,
+});
+
+export const acceptTagSuggestionContract = defineContract(
+  "acceptTagSuggestion",
+  {
+    description:
+      "Add a suggested tag to the workspace tags and file the existing notes it was suggested for. Later notes are classified under it like any other tag.",
+    failure: Schema.Union([
+      TagSuggestionNotFound,
+      TaxonomyFull,
+      VaultUnavailable,
+    ]),
+    http: { method: "POST", path: "/tag-suggestions/:tag/accept" },
+    input: Schema.Struct({ tag: Schema.NonEmptyString }),
+    output: Schema.Struct({
+      filed: Schema.Int.annotate({
+        description: "How many existing notes got the tag",
+      }),
+      tag: TaxonomyEntrySchema,
+    }),
+  }
+);
+
+export const dismissTagSuggestionContract = defineContract(
+  "dismissTagSuggestion",
+  {
+    annotations: { idempotent: true },
+    description: "Turn down a suggested tag. It is not suggested to you again.",
+    failure: VaultUnavailable,
+    http: { method: "DELETE", path: "/tag-suggestions/:tag" },
+    input: Schema.Struct({ tag: Schema.NonEmptyString }),
+    output: Schema.Struct({ dismissed: Schema.Boolean }),
+  }
+);
 
 export const listDictionaryContract = defineContract("listDictionary", {
   annotations: { idempotent: true, readOnly: true },
@@ -494,6 +551,10 @@ export const adminApi = defineHttpApi(
     listPeopleContract,
     removePersonContract,
     setTaxonomyContract,
+    listTagSuggestionsContract,
+    suggestTagsContract,
+    acceptTagSuggestionContract,
+    dismissTagSuggestionContract,
     listDictionaryContract,
     setDictionaryContract,
     getWorkspaceSettingsContract,

@@ -244,6 +244,38 @@ export { ProcessingSteps, type NoteRef } from "./processing-steps.js";
 
 export { MAX_TAGS, normalizeTags } from "./tags.js";
 
+export {
+  TagSuggester,
+  type NoteDigest,
+  type ProposedTag,
+  type TagProposals,
+  type TagSuggestionRequest,
+} from "./tag-suggester.js";
+
+export { TagSuggestionFailed } from "./tag-suggestion-failed.js";
+
+export { TagSuggestionNotFound } from "./tag-suggestion-not-found.js";
+
+export { TaxonomyFull } from "./taxonomy-full.js";
+
+export {
+  MAX_TAG_SUGGESTIONS,
+  TagScanSchema,
+  type FailedTagScan,
+  type FinishedTagScan,
+  type StoredTagSuggestions,
+  type SuggestedTag,
+} from "./tag-suggestion.js";
+
+export { runDueTagScans } from "./tag-suggestion-scan.js";
+
+export {
+  acceptTagSuggestion,
+  dismissTagSuggestion,
+  listTagSuggestions,
+  suggestTags,
+} from "./tag-suggestion-capabilities.js";
+
 export { Transcriber, type Transcription } from "./transcriber.js";
 
 export { TranscriptionFailed } from "./transcription-failed.js";

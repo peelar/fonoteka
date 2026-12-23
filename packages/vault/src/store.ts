@@ -6,6 +6,8 @@ import {
   DictionarySchema,
   DictionaryTermSchema,
   MAX_DICTIONARY_TERMS,
+  MAX_TAG_SUGGESTIONS,
+  MAX_TAGS,
   MAX_TAXONOMY_TAGS,
   NoteIdSchema,
   NoteProvenanceSchema,
@@ -13,9 +15,13 @@ import {
   planTaxonomy,
   TaxonomyEntrySchema,
   TagListSchema,
+  TagScanSchema,
 } from "@fonoteka/core";
 import type {
   Dictionary,
+  FailedTagScan,
+  FinishedTagScan,
+  StoredTagSuggestions,
   TagDefinition,
   DeviceId,
   DeviceRecord,
@@ -108,12 +114,25 @@ const VocabularyRowSchema = Schema.Struct({
   term: Schema.String,
 });
 
+const SuggestionRowSchema = Schema.Struct({
+  createdAt: Schema.Int,
+  description: Schema.String,
+  model: Schema.String,
+  name: Schema.String,
+  noteIds: Schema.fromJsonString(Schema.Array(NoteIdSchema)),
+  tag: Schema.String,
+});
+
+const DISMISSED_LIMIT = 100;
+
 const VOCABULARY_LIMIT = 20_000;
 
 const nextCharacter = (character: string) =>
   String.fromCodePoint((character.codePointAt(0) ?? 0) + 1);
 
 type OwnerFilter = Option.Option<PersonId | null>;
+
+const readerKey = (reader: OwnerFilter) => Option.getOrNull(reader) ?? "";
 
 const makeWorkspaceStore = Effect.gen(function* makeWorkspaceStore() {
   const sql = yield* SqlClient.SqlClient;
@@ -504,6 +523,7 @@ const makeWorkspaceStore = Effect.gen(function* makeWorkspaceStore() {
       yield* sql`DELETE FROM corrections WHERE note_id = ${id}`;
       yield* sql`DELETE FROM note_states WHERE note_id = ${id}`;
       yield* sql`DELETE FROM share_links WHERE note_id = ${id}`;
+      yield* sql`DELETE FROM tag_suggestion_notes WHERE note_id = ${id}`;
       yield* sql`DELETE FROM notes WHERE id = ${id}`;
 
       return Option.some(audioKey.value.audioKey);
@@ -537,6 +557,224 @@ const makeWorkspaceStore = Effect.gen(function* makeWorkspaceStore() {
       );
 
       return planned;
+    }).pipe(sql.withTransaction);
+
+  const latestTagScan = SqlSchema.findOneOption({
+    Request: Schema.String,
+    Result: TagScanSchema,
+    execute: (reader) => sql`
+      SELECT scanned_at AS "at", note_count AS "noteCount", failure
+      FROM tag_scans WHERE reader = ${reader}
+    `,
+  });
+
+  const waitingSuggestions = (reader: OwnerFilter) =>
+    SqlSchema.findAll({
+      Request: Schema.String,
+      Result: SuggestionRowSchema,
+      execute: (key) => sql`
+        SELECT s.tag, s.name, s.description, s.model,
+               s.created_at AS "createdAt",
+               (
+                 SELECT json_group_array(r.note_id)
+                 FROM (
+                   SELECT m.note_id
+                   FROM tag_suggestion_notes m
+                   JOIN notes n ON n.id = m.note_id
+                   WHERE m.reader = s.reader AND m.tag = s.tag
+                     AND ${readableBy("n", reader)}
+                   ORDER BY m.position
+                 ) r
+               ) AS "noteIds"
+        FROM tag_suggestions s
+        WHERE s.reader = ${key}
+          AND NOT EXISTS (SELECT 1 FROM taxonomy x WHERE x.tag = s.tag)
+        ORDER BY s.position
+        LIMIT ${MAX_TAG_SUGGESTIONS}
+      `,
+    })(readerKey(reader)).pipe(
+      Effect.map((rows) => rows.filter(({ noteIds }) => noteIds.length > 0))
+    );
+
+  const dismissedNames = SqlSchema.findAll({
+    Request: Schema.String,
+    Result: Schema.Struct({ name: Schema.String }),
+    execute: (reader) => sql`
+      SELECT name FROM dismissed_tags
+      WHERE reader = ${reader}
+      ORDER BY rowid DESC
+      LIMIT ${DISMISSED_LIMIT}
+    `,
+  });
+
+  const getTagSuggestions = (reader: OwnerFilter) =>
+    Effect.gen(function* readTagSuggestions() {
+      const key = readerKey(reader);
+      const scan = yield* latestTagScan(key);
+      const suggestions = yield* waitingSuggestions(reader);
+      const dismissed = yield* dismissedNames(key);
+
+      return {
+        dismissed: dismissed.map(({ name }) => name),
+        scan: Option.getOrNull(scan),
+        suggestions: suggestions.map(({ description, name, noteIds, tag }) => ({
+          description,
+          name,
+          noteIds,
+          tag,
+        })),
+      } satisfies StoredTagSuggestions;
+    }).pipe(sql.withTransaction);
+
+  const recordTagScan = (
+    reader: string,
+    scan: {
+      readonly at: number;
+      readonly failure: string | null;
+      readonly noteCount: number;
+    }
+  ) => sql`
+    INSERT INTO tag_scans (reader, scanned_at, note_count, failure)
+    VALUES (${reader}, ${scan.at}, ${scan.noteCount}, ${scan.failure})
+    ON CONFLICT (reader) DO UPDATE SET
+      scanned_at = excluded.scanned_at, note_count = excluded.note_count,
+      failure = excluded.failure
+  `;
+
+  const failTagScan = (reader: OwnerFilter, scan: FailedTagScan) =>
+    recordTagScan(readerKey(reader), scan).pipe(Effect.asVoid);
+
+  const finishTagScan = (reader: OwnerFilter, scan: FinishedTagScan) =>
+    Effect.gen(function* replaceSuggestions() {
+      const key = readerKey(reader);
+
+      yield* sql`DELETE FROM tag_suggestion_notes WHERE reader = ${key}`;
+      yield* sql`DELETE FROM tag_suggestions WHERE reader = ${key}`;
+      yield* Effect.forEach(
+        scan.suggestions.entries(),
+        ([position, { description, name, noteIds, tag }]) =>
+          Effect.gen(function* insertSuggestion() {
+            const inserted = yield* sql`
+              INSERT INTO tag_suggestions (
+                reader, tag, name, description, model, position, created_at
+              )
+              SELECT ${key}, ${tag}, ${name}, ${description}, ${scan.model},
+                     ${position}, ${scan.at}
+              WHERE NOT EXISTS (
+                SELECT 1 FROM dismissed_tags d
+                WHERE d.reader = ${key} AND d.tag = ${tag}
+              )
+              RETURNING tag
+            `;
+
+            if (Arr.isReadonlyArrayNonEmpty(inserted)) {
+              yield* Effect.forEach(
+                noteIds.entries(),
+                ([order, noteId]) => sql`
+                  INSERT INTO tag_suggestion_notes (reader, tag, note_id, position)
+                  VALUES (${key}, ${tag}, ${noteId}, ${order})
+                `,
+                { discard: true }
+              );
+            }
+          }),
+        { discard: true }
+      );
+      yield* recordTagScan(key, {
+        at: scan.at,
+        failure: null,
+        noteCount: scan.noteCount,
+      });
+    }).pipe(sql.withTransaction);
+
+  const removeSuggestion = (reader: string, tag: string) =>
+    Effect.gen(function* removeSuggestionRows() {
+      yield* sql`DELETE FROM tag_suggestion_notes WHERE reader = ${reader} AND tag = ${tag}`;
+      yield* sql`DELETE FROM tag_suggestions WHERE reader = ${reader} AND tag = ${tag}`;
+    });
+
+  const fileUnder = (
+    id: NoteId,
+    suggestion: {
+      readonly createdAt: number;
+      readonly model: string;
+      readonly tag: string;
+    }
+  ) =>
+    Effect.gen(function* fileNote() {
+      const model = `suggested:${suggestion.model}`;
+
+      const filed = yield* sql`
+        INSERT OR IGNORE INTO note_tags (note_id, tag)
+        SELECT ${id}, ${suggestion.tag}
+        WHERE (SELECT COUNT(*) FROM note_tags t WHERE t.note_id = ${id}) < ${MAX_TAGS}
+        RETURNING note_id
+      `;
+
+      if (!Arr.isReadonlyArrayNonEmpty(filed)) {
+        return 0;
+      }
+
+      yield* sql`
+        INSERT INTO classifications (note_id, title, summary, model, created_at)
+        VALUES (${id}, '', '', ${model}, ${suggestion.createdAt})
+        ON CONFLICT (note_id) DO UPDATE SET
+          model = classifications.model || ';' || excluded.model
+        WHERE instr(classifications.model, excluded.model) = 0
+      `;
+      yield* reindex(id);
+
+      return 1;
+    });
+
+  const acceptTagSuggestion = (reader: OwnerFilter, tag: string) =>
+    Effect.gen(function* acceptSuggestion() {
+      const waiting = yield* waitingSuggestions(reader);
+      const suggestion = waiting.find((candidate) => candidate.tag === tag);
+
+      if (suggestion === undefined) {
+        return Option.none();
+      }
+
+      const { description, name, noteIds } = suggestion;
+
+      const taxonomy = yield* replaceTaxonomy([
+        ...(yield* currentTaxonomy()),
+        { description, name },
+      ]);
+
+      const added = taxonomy.at(-1);
+
+      if (added === undefined) {
+        return Option.none();
+      }
+
+      const filed = yield* Effect.all(
+        noteIds.map((id) => fileUnder(id, suggestion))
+      );
+
+      yield* removeSuggestion(readerKey(reader), tag);
+
+      return Option.some({
+        filed: filed.filter((count) => count > 0).length,
+        tag: added,
+      });
+    }).pipe(sql.withTransaction);
+
+  const dismissTagSuggestion = (reader: OwnerFilter, tag: string) =>
+    Effect.gen(function* dismissSuggestion() {
+      const key = readerKey(reader);
+
+      const dismissed = yield* sql`
+        INSERT OR IGNORE INTO dismissed_tags (reader, tag, name)
+        SELECT reader, tag, name FROM tag_suggestions
+        WHERE reader = ${key} AND tag = ${tag}
+        RETURNING tag
+      `;
+
+      yield* removeSuggestion(key, tag);
+
+      return Arr.isReadonlyArrayNonEmpty(dismissed);
     }).pipe(sql.withTransaction);
 
   const currentDictionary = SqlSchema.findAll({
@@ -691,9 +929,12 @@ const makeWorkspaceStore = Effect.gen(function* makeWorkspaceStore() {
     );
 
   return {
+    acceptTagSuggestion,
     deleteNote,
     discardTranscriptEdit,
+    dismissTagSuggestion,
     editTranscript,
+    failTagScan,
     findAudioKey: (id: NoteId) =>
       audioKeyOf(id).pipe(Effect.map(Option.map(({ audioKey }) => audioKey))),
     findById,
@@ -703,8 +944,10 @@ const makeWorkspaceStore = Effect.gen(function* makeWorkspaceStore() {
     findProvenance,
     findUnfinished: (limit: number) =>
       unfinishedIds(limit).pipe(Effect.map((rows) => rows.map(({ id }) => id))),
+    finishTagScan,
     getDictionary,
     getSettings,
+    getTagSuggestions,
     getTaxonomy: () => currentTaxonomy(),
     listDevices,
     listNotes,

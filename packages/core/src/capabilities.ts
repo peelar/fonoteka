@@ -29,6 +29,12 @@ import {
   getSharedNoteAudio,
 } from "./share-links.js";
 import {
+  acceptTagSuggestion,
+  dismissTagSuggestion,
+  listTagSuggestions,
+  suggestTags,
+} from "./tag-suggestion-capabilities.js";
+import {
   getWorkspaceSettings,
   setWorkspaceSettings,
 } from "./workspace-settings-capabilities.js";
@@ -65,6 +71,10 @@ export const workspaceAdminCapabilities = [
   listPeople,
   removePerson,
   setTaxonomy,
+  listTagSuggestions,
+  suggestTags,
+  acceptTagSuggestion,
+  dismissTagSuggestion,
   listDictionary,
   setDictionary,
   getWorkspaceSettings,

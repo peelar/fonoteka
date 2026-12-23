@@ -28,11 +28,12 @@ The base Effect plugin owns diagnostic severity. Child tsconfigs may add exact `
 | Package | Path | Role |
 | --- | --- | --- |
 | `@fonoteka/capability` | `packages/capability` | `defineContract`, `implement`, and the `toCommand`, `toHttpApi`, `toToolkit` projections (from upstream); `defineHttpApi` and `implementHttpApi` split an HTTP API's definition from its handlers (D-53) |
-| `@fonoteka/core` | `packages/core` | Fonoteka contracts, domain schemas, ports (`Vault`, `People`, `AudioArchive`, `Transcriber`, `Classifier`, `Summarizer`, `Corrector`), handlers, the note-processing machine |
+| `@fonoteka/core` | `packages/core` | Fonoteka contracts, domain schemas, ports (`Vault`, `People`, `AudioArchive`, `Transcriber`, `Classifier`, `Summarizer`, `Corrector`, `TagSuggester`), handlers, the note-processing machine |
 | `@fonoteka/vault` | `packages/vault` | `Vault` and `People` adapters on `effect/sql` + `@effect/sql-sqlite-node`: one SQLite file per workspace in an `RcMap`, migrations, Better Auth over Drizzle on the same connection (D-45), shared behaviour suite |
 | `@fonoteka/audio` | `packages/audio` | `AudioArchive` adapter on the local file system: atomic writes, SHA-256, key validation |
 | `@fonoteka/classify` | `packages/classify` | Jev System One adapter for the tag-only `Classifier` port |
 | `@fonoteka/correct` | `packages/correct` | OpenAI-compatible adapter for the `Corrector` port; fixes misheard dictionary words after transcription (D-62) |
+| `@fonoteka/suggest` | `packages/suggest` | OpenAI-compatible adapter for the `TagSuggester` port; proposes tags an admin accepts or dismisses (D-84) |
 | `@fonoteka/summarize` | `packages/summarize` | OpenAI-compatible adapter for the independent `Summarizer` port; titles and summaries only |
 | `@fonoteka/cli` | `apps/cli` | Self-host composition root: capability commands, `openapi`, `serve`, `mcp`; `src/self-host.ts` wires config, vault, archive, and workspace |
 | `@fonoteka/web` | `apps/web` | Notes browser served at `/`: Effect UI views in `src/app/` (pages, settings tabs, the recorder), mounted by `src/client/mount.ts` (D-65). `src/client/` talks to `/browser` and `/api/auth` |
@@ -46,7 +47,7 @@ Planned: Durable Object / R2 Layers inside `packages/vault` and `packages/audio`
 | --- | --- | --- |
 | Contract | `packages/core/src/contracts.ts` | Name, schemas, failure, annotations, approval, HTTP route. |
 | Capability | `packages/core/src/<name>.ts` | Binds one contract to its handler with `implement`. |
-| Port | `packages/core/src/<job>.ts` | A `Context.Service` named for an application job. No vendor types. (`Vault`, `People`, `AudioArchive`, `Transcriber`, `Classifier`, `Summarizer`, `Corrector`) |
+| Port | `packages/core/src/<job>.ts` | A `Context.Service` named for an application job. No vendor types. (`Vault`, `People`, `AudioArchive`, `Transcriber`, `Classifier`, `Summarizer`, `Corrector`, `TagSuggester`) |
 | Cartridge | `packages/<name>/src/` | Adapters for one port, with schema, migrations, and resources. |
 | Machine | `packages/core/src/<name>-machine.ts` | One finite lifecycle. |
 | Projection | `packages/capability/src/to-<surface>.ts` | Exposes capabilities on one surface. |

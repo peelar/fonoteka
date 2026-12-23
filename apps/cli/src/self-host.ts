@@ -10,11 +10,13 @@ import {
   ProcessingSteps,
   Summarizer,
   Corrector,
+  TagSuggester,
   Transcriber,
   WorkspaceIdSchema,
 } from "@fonoteka/core";
 import type { WorkspaceId } from "@fonoteka/core";
 import { openAiCorrectorLayer } from "@fonoteka/correct";
+import { openAiTagSuggesterLayer } from "@fonoteka/suggest";
 import { openAiSummarizerLayer } from "@fonoteka/summarize";
 import {
   DictionaryFieldSchema,
@@ -134,6 +136,25 @@ const correctorProvider = optionalKey("FONOTEKA_CORRECTOR_API_KEY").pipe(
   )
 );
 
+const tagSuggesterProvider = optionalKey("FONOTEKA_TAG_SUGGESTER_API_KEY").pipe(
+  Config.flatMap(
+    Option.match({
+      onNone: () => Config.succeed(Option.none<ProviderOptions>()),
+      onSome: (apiKey) =>
+        Config.all({
+          baseUrl: Config.String("FONOTEKA_TAG_SUGGESTER_URL").pipe(
+            Config.withDefault("https://openrouter.ai/api/v1")
+          ),
+          model: Config.String("FONOTEKA_TAG_SUGGESTER_MODEL").pipe(
+            Config.withDefault("google/gemini-3.6-flash")
+          ),
+        }).pipe(
+          Config.map((configured) => Option.some({ ...configured, apiKey }))
+        ),
+    })
+  )
+);
+
 const MIN_SECRET_LENGTH = 32;
 
 export class SelfHostConfig extends ConfigService.Service<SelfHostConfig>()(
@@ -146,6 +167,7 @@ export class SelfHostConfig extends ConfigService.Service<SelfHostConfig>()(
     ),
     jev: jevProvider,
     summarizer: summarizerProvider,
+    tagSuggester: tagSuggesterProvider,
     transcriber: provider("FONOTEKA_TRANSCRIBER", "whisper-1"),
     transcriberDictionary: Config.schema(
       DictionaryFieldSchema,
@@ -171,6 +193,7 @@ export interface SelfHostOptions {
   readonly directory: string;
   readonly jev?: Option.Option<JevClassifierOptions> | undefined;
   readonly publicUrl?: Option.Option<URL> | undefined;
+  readonly tagSuggester?: Option.Option<ProviderOptions> | undefined;
   readonly transcriber?: Option.Option<ProviderOptions> | undefined;
   readonly transcriberDictionary?: DictionaryField | undefined;
   readonly transcriberLanguages?: readonly string[] | undefined;
@@ -213,6 +236,15 @@ const correctorLayerFor = (options: Option.Option<ProviderOptions>) =>
       ),
   });
 
+const tagSuggesterLayerFor = (options: Option.Option<ProviderOptions>) =>
+  Option.match(options, {
+    onNone: () => TagSuggester.disabledLayer,
+    onSome: (configured) =>
+      openAiTagSuggesterLayer(configured).pipe(
+        Layer.provide(FetchHttpClient.layer)
+      ),
+  });
+
 export const selfHostLayer = (options: SelfHostOptions) => {
   const classifier = Option.match(options.jev ?? Option.none(), {
     onNone: () => Classifier.disabledLayer,
@@ -241,7 +273,8 @@ export const selfHostLayer = (options: SelfHostOptions) => {
     ),
     classifier,
     summarizer,
-    correctorLayerFor(options.corrector ?? Option.none())
+    correctorLayerFor(options.corrector ?? Option.none()),
+    tagSuggesterLayerFor(options.tagSuggester ?? Option.none())
   );
 
   const processing = NoteProcessor.layer.pipe(

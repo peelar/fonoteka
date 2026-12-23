@@ -110,6 +110,13 @@ const tag = (name: string, description = `About ${name}`) => ({
   name,
 });
 
+const suggest = (name: string, noteIds: readonly Note["id"][]) => ({
+  at: 5000,
+  model: "fake-suggester",
+  noteCount: 9,
+  suggestions: [{ ...tag(name), noteIds, tag: name.toLowerCase() }],
+});
+
 const summary = (entries: readonly { tag: string; tone: string }[]) =>
   entries.map((entry) => `${entry.tag}:${entry.tone}`);
 
@@ -1010,6 +1017,175 @@ it.layer(
             expect(new Set(stored.map((entry) => entry.tone)).size).toBe(
               last.length
             );
+          }).pipe(Effect.provide(vaultAt(directory)))
+        )
+    );
+  });
+
+  describe("suggested tags", () => {
+    const [ada, grace] = owners;
+    const adaReads = Option.fromUndefinedOr(ada);
+    const graceReads = Option.fromUndefinedOr(grace);
+
+    test.effect(
+      "files only notes the reader can still read, and makes them searchable",
+      () =>
+        inTempVault((directory) =>
+          Effect.gen(function* filesReadable() {
+            const vault = yield* Vault;
+            const mine = yield* makeCapture(1000, ada, "private");
+            const shared = yield* makeCapture(2000, grace, "workspace");
+            const hidden = yield* makeCapture(3000, grace, "workspace");
+            const captures = [mine, shared, hidden];
+
+            for (const capture of captures) {
+              yield* vault.recordCapture(primary, capture);
+            }
+
+            yield* vault.saveClassification(
+              primary,
+              mine.id,
+              {
+                model: "jev",
+                summary: "",
+                tags: ["family"],
+                title: "Kept title",
+              },
+              4000
+            );
+            yield* vault.setTaxonomy(primary, [tag("Family")]);
+            yield* vault.finishTagScan(
+              primary,
+              adaReads,
+              suggest(
+                "Podróże",
+                captures.map(({ id }) => id)
+              )
+            );
+            yield* vault.setVisibility(
+              primary,
+              hidden.id,
+              "private",
+              Option.none()
+            );
+
+            const listed = yield* vault.getTagSuggestions(primary, adaReads);
+
+            expect(listed.suggestions[0]?.noteIds).toEqual([
+              mine.id,
+              shared.id,
+            ]);
+            expect(
+              (yield* vault.getTagSuggestions(primary, graceReads)).suggestions
+            ).toEqual([]);
+            expect(
+              yield* vault.acceptTagSuggestion(primary, graceReads, "podróże")
+            ).toEqual(Option.none());
+
+            const accepted = Option.getOrThrow(
+              yield* vault.acceptTagSuggestion(primary, adaReads, "podróże")
+            );
+
+            expect(accepted.filed).toBe(2);
+            expect(summary(yield* vault.getTaxonomy(primary))).toEqual([
+              "family:1",
+              "podróże:2",
+            ]);
+
+            const tagsOf = (id: Note["id"]) =>
+              vault
+                .getNote(primary, id)
+                .pipe(Effect.map((note) => Option.getOrThrow(note).tags));
+
+            expect(yield* tagsOf(mine.id)).toEqual(["family", "podróże"]);
+            expect(yield* tagsOf(shared.id)).toEqual(["podróże"]);
+            expect(yield* tagsOf(hidden.id)).toEqual([]);
+
+            const found = yield* vault.search(
+              primary,
+              "podróże",
+              10,
+              Option.none()
+            );
+
+            expect(found.map(({ id }) => id).toSorted()).toEqual(
+              [mine.id, shared.id].toSorted()
+            );
+            expect(found.find(({ id }) => id === mine.id)?.title).toBe(
+              "Kept title"
+            );
+            expect(
+              Option.getOrThrow(yield* vault.findProvenance(primary, mine.id))
+                .classificationModel
+            ).toBe("jev;suggested:fake-suggester");
+            expect(
+              (yield* vault.getTagSuggestions(primary, adaReads)).suggestions
+            ).toEqual([]);
+          }).pipe(Effect.provide(vaultAt(directory)))
+        )
+    );
+
+    test.effect(
+      "remembers a dismissal per reader, even when a scan finishes later",
+      () =>
+        inTempVault((directory) =>
+          Effect.gen(function* remembersDismissal() {
+            const vault = yield* Vault;
+            const capture = yield* makeCapture(1000);
+            const scan = suggest("Garden", [capture.id]);
+            yield* vault.recordCapture(primary, capture);
+            yield* vault.finishTagScan(primary, adaReads, scan);
+            yield* vault.finishTagScan(primary, graceReads, scan);
+
+            expect(
+              yield* vault.dismissTagSuggestion(primary, adaReads, "garden")
+            ).toBe(true);
+            expect(
+              yield* vault.dismissTagSuggestion(primary, adaReads, "garden")
+            ).toBe(false);
+
+            yield* vault.finishTagScan(primary, adaReads, scan);
+
+            expect(yield* vault.getTagSuggestions(primary, adaReads)).toEqual({
+              dismissed: ["Garden"],
+              scan: { at: 5000, failure: null, noteCount: 9 },
+              suggestions: [],
+            });
+            expect(
+              (yield* vault.getTagSuggestions(primary, graceReads)).suggestions
+            ).toHaveLength(1);
+          }).pipe(Effect.provide(vaultAt(directory)))
+        )
+    );
+
+    test.effect(
+      "keeps waiting suggestions when a scan fails, and drops deleted notes",
+      () =>
+        inTempVault((directory) =>
+          Effect.gen(function* survivesFailure() {
+            const vault = yield* Vault;
+            const kept = yield* makeCapture(1000);
+            const deleted = yield* makeCapture(2000);
+            yield* vault.recordCapture(primary, kept);
+            yield* vault.recordCapture(primary, deleted);
+            yield* vault.finishTagScan(
+              primary,
+              adaReads,
+              suggest("Garden", [deleted.id, kept.id])
+            );
+            yield* vault.failTagScan(primary, adaReads, {
+              at: 6000,
+              failure: "HTTP 500",
+              noteCount: 2,
+            });
+            yield* vault.deleteNote(primary, deleted.id);
+
+            const listed = yield* vault.getTagSuggestions(primary, adaReads);
+
+            expect(listed.scan?.failure).toBe("HTTP 500");
+            expect(listed.suggestions.map(({ noteIds }) => noteIds)).toEqual([
+              [kept.id],
+            ]);
           }).pipe(Effect.provide(vaultAt(directory)))
         )
     );

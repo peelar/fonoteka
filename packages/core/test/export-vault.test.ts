@@ -53,9 +53,12 @@ const portsFor = (household: Household, counted?: Reads) => {
   const maximumReads = Math.ceil(ordered.length / EXPORT_PAGE_SIZE) + 1;
 
   const vault = Vault.of({
+    acceptTagSuggestion: unused,
     deleteNote: unused,
     discardTranscriptEdit: unused,
+    dismissTagSuggestion: unused,
     editTranscript: unused,
+    failTagScan: unused,
     findAudioKey: (_workspace, id) =>
       Effect.succeed(
         Option.fromUndefinedOr(ordered.find((note) => note.id === id)).pipe(
@@ -74,9 +77,11 @@ const portsFor = (household: Household, counted?: Reads) => {
       }),
     findSharedNote: unused,
     findUnfinished: unused,
+    finishTagScan: unused,
     getDictionary: unused,
     getNote: unused,
     getSettings: unused,
+    getTagSuggestions: unused,
     getTaxonomy: unused,
     listDevices: unused,
     listNotes: (_workspace, limit, after) => {

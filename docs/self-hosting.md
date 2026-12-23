@@ -152,6 +152,7 @@ To delete a saved note and its recording, open it and choose the trash icon. Fon
 | Module | Enabled by | Provider |
 | --- | --- | --- |
 | Tag classification | `FONOTEKA_JEV_API_KEY` | Jev 1.14 through the System One API |
+| Tag suggestions | `FONOTEKA_TAG_SUGGESTER_API_KEY` | Gemini 3.6 Flash through the chat API |
 | Titles and summaries | `FONOTEKA_SUMMARIZER_API_KEY` | DeepSeek V4.1 Flash through the chat API |
 | Dictionary correction | `FONOTEKA_CORRECTOR_API_KEY` | Gemini 3.6 Flash through the chat API |
 
@@ -169,6 +170,18 @@ Varlock supplies `FONOTEKA_JEV_URL=https://openrouter.ai/api/v1` and `FONOTEKA_J
 
 Open **Tags**, add names and descriptions, and choose **Save**. Jev selects from this list. Empty lists skip tagging. Before transcription, a note's title is **Recording**. Once the transcript arrives, the client uses its opening sentence, truncated to 80 characters at a word boundary, as the title. It does not store a generated title or summary.
 
+### Let a model suggest the tags
+
+Supply a key to have a model propose tags from what you record:
+
+```dotenv
+FONOTEKA_TAG_SUGGESTER_API_KEY=your-openrouter-key
+```
+
+While `serve` runs, Fonoteka checks each admin's notes about once a week, when there are new ones, and lists up to six suggestions under **Settings → Tags**. **Suggest now** checks at once. **Add** puts the tag on the workspace list and on the existing notes it was suggested for. **Dismiss** keeps it from being suggested to you again. Nothing is filed until you choose **Add**, and new notes are filed under an added tag only when Jev is configured.
+
+The model receives the titles and summaries (or the first 500 characters of the transcript) of the latest 200 notes that admin can read, including their own private notes, and never the audio. Suggestions from your private notes are shown only to you, but a tag you add is visible to everyone in the workspace. Its defaults are `FONOTEKA_TAG_SUGGESTER_URL=https://openrouter.ai/api/v1` and `FONOTEKA_TAG_SUGGESTER_MODEL=google/gemini-3.6-flash`. Suggestions start at six transcribed notes, and a failed check is retried a day later.
+
 ### Add generated titles and summaries
 
 Supply the second module's key to enable generated text:
@@ -179,7 +192,7 @@ FONOTEKA_SUMMARIZER_API_KEY=your-openrouter-key
 
 Its defaults are `FONOTEKA_SUMMARIZER_URL=https://openrouter.ai/api/v1` and `FONOTEKA_SUMMARIZER_MODEL=deepseek/deepseek-v4.1-flash`. It receives the transcript and returns only a title and summary. It never generates or changes tags. A tag list is not required for this module.
 
-You can use either module alone, both, or neither. A nonblank key turns its module on; removing or clearing the key turns it off. There are no separate enable switches. With both keys absent, notes retain transcripts and use the client title fallback.
+You can use each module alone or together with the others. A nonblank key turns its module on; removing or clearing the key turns it off. There are no separate enable switches. With both keys absent, notes retain transcripts and use the client title fallback.
 
 ### Load settings with Varlock
 
@@ -247,7 +260,7 @@ Use the same data directory, workspace, and provider settings as the server. The
 
 Jev classifies against your configured tag list. Tags outside that list are discarded. Names become lowercase slugs (`Family` → `family`), and each name must produce a distinct, nonempty slug.
 
-Open **Tags** to add tags, edit descriptions, reorder them, or remove them. Each tag needs a distinct name (up to 32 characters) and a description (up to 280 characters); a workspace can have up to 24 tags. These are product limits, not measured provider limits. Saved tags keep their colours when reordered. To change a name, remove the tag and add a new one. Removing a tag leaves existing notes and their tags intact. Removing every tag turns classification off.
+Open **Tags** to add tags, edit descriptions, or remove them. Each tag needs a distinct name (up to 32 characters) and a description (up to 280 characters); a workspace can have up to 24 tags. These are product limits, not measured provider limits. To change a name, remove the tag and add a new one. Removing a tag leaves existing notes and their tags intact. Removing every tag turns classification off.
 
 Tags live in the workspace vault and apply when classification starts. Saving does not reprocess existing notes. A Jev key is required for tags. The old `MURMUR_CLASSIFIER_TAGS` and `MURMUR_JEV_TAGS` settings are no longer read; recreate those lists in the browser after upgrading.
 

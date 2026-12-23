@@ -7,6 +7,8 @@ import {
   IdempotencyKeySchema,
   invitePerson,
   issueDeviceToken,
+  People,
+  Vault,
 } from "@fonoteka/core";
 import type { Role } from "@fonoteka/core";
 import {
@@ -927,6 +929,84 @@ describe("browser sessions", () => {
 
       expect(device.status).toBe(404);
     }).pipe(Effect.provide(app))
+  );
+
+  it.effect(
+    "let only admins act on suggested tags, by names with accents",
+    () =>
+      Effect.gen(function* suggestedTags() {
+        const origin = yield* originOf;
+        const admin = yield* join("admin", "ada@example.com");
+        const member = yield* join("member", "grace@example.com");
+        const vault = yield* Vault;
+
+        const { note } = yield* captureNote.handler({
+          audio: wav,
+          contentType: "audio/wav",
+          idempotencyKey: IdempotencyKeySchema.make(
+            "6f1e7c3d-8a4b-4c2d-9e4f-5a6b0199a3b2"
+          ),
+          recordedAt: 1_760_000_000_000,
+        });
+
+        const people = yield* People.use((store) =>
+          store.list(DEFAULT_WORKSPACE, 10)
+        );
+
+        const ada = Option.fromUndefinedOr(
+          people.find(({ role }) => role === "admin")?.id
+        );
+
+        yield* vault.finishTagScan(DEFAULT_WORKSPACE, ada, {
+          at: 1000,
+          model: "fake-suggester",
+          noteCount: 9,
+          suggestions: ["Podróże", "Zakupy"].map((name) => ({
+            description: name,
+            name,
+            noteIds: [note.id],
+            tag: name.toLowerCase(),
+          })),
+        });
+
+        const path = "/browser/admin/tag-suggestions";
+
+        const accept = (cookie: string) =>
+          send(
+            HttpClientRequest.post(
+              `${path}/${encodeURIComponent("podróże")}/accept`
+            ).pipe(HttpClientRequest.bodyJsonUnsafe({})),
+            { cookie, origin }
+          );
+
+        const suggestedTo = (cookie: string) =>
+          send(HttpClientRequest.get(path), { cookie, origin });
+
+        expect((yield* suggestedTo(member.cookie)).status).toBe(403);
+        expect((yield* accept(member.cookie)).status).toBe(403);
+
+        const accepted = yield* accept(admin.cookie);
+
+        expect(accepted.status).toBe(200);
+        expect(yield* accepted.json).toMatchObject({
+          filed: 1,
+          tag: { name: "Podróże", tag: "podróże" },
+        });
+        expect(yield* tagOf(yield* accept(admin.cookie))).toBe(
+          "TagSuggestionNotFound"
+        );
+
+        const dismissed = yield* send(
+          HttpClientRequest.delete(`${path}/zakupy`),
+          { cookie: admin.cookie, origin }
+        );
+
+        expect(yield* dismissed.json).toEqual({ dismissed: true });
+        expect(yield* (yield* suggestedTo(admin.cookie)).json).toMatchObject({
+          model: null,
+          suggestions: [],
+        });
+      }).pipe(Effect.provide(app))
   );
 
   it.effect(

@@ -19,6 +19,11 @@ import type {
   Visibility,
 } from "./note.js";
 import type { PersonId } from "./person.js";
+import type {
+  FailedTagScan,
+  FinishedTagScan,
+  StoredTagSuggestions,
+} from "./tag-suggestion.js";
 import type { TagDefinition, TaxonomyEntry } from "./taxonomy.js";
 import type { Transcription } from "./transcriber.js";
 import type { VaultUnavailable } from "./vault-unavailable.js";
@@ -88,6 +93,33 @@ export class Vault extends Context.Service<
       workspace: WorkspaceId,
       tags: readonly TagDefinition[]
     ) => Effect.Effect<readonly TaxonomyEntry[], VaultUnavailable>;
+    readonly getTagSuggestions: (
+      workspace: WorkspaceId,
+      reader: Option.Option<PersonId | null>
+    ) => Effect.Effect<StoredTagSuggestions, VaultUnavailable>;
+    readonly finishTagScan: (
+      workspace: WorkspaceId,
+      reader: Option.Option<PersonId | null>,
+      scan: FinishedTagScan
+    ) => Effect.Effect<void, VaultUnavailable>;
+    readonly failTagScan: (
+      workspace: WorkspaceId,
+      reader: Option.Option<PersonId | null>,
+      scan: FailedTagScan
+    ) => Effect.Effect<void, VaultUnavailable>;
+    readonly acceptTagSuggestion: (
+      workspace: WorkspaceId,
+      reader: Option.Option<PersonId | null>,
+      tag: string
+    ) => Effect.Effect<
+      Option.Option<{ readonly filed: number; readonly tag: TaxonomyEntry }>,
+      VaultUnavailable
+    >;
+    readonly dismissTagSuggestion: (
+      workspace: WorkspaceId,
+      reader: Option.Option<PersonId | null>,
+      tag: string
+    ) => Effect.Effect<boolean, VaultUnavailable>;
     readonly getDictionary: (
       workspace: WorkspaceId
     ) => Effect.Effect<Dictionary, VaultUnavailable>;
