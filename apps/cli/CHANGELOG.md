@@ -1,5 +1,16 @@
 # @fonoteka/cli
 
+## 0.5.0
+
+### Minor Changes
+
+- 378f645: Fonoteka can suggest tags from your notes. Set `FONOTEKA_TAG_SUGGESTER_API_KEY` and, about once a week, a model looks for subjects that keep coming back and lists suggestions under Settings, Tags. Add one to put it on your tag list and on the notes it fits, or dismiss it for good. **Suggest now** checks at once.
+
+### Patch Changes
+
+- aabd460: Choose who can listen before keeping a recording: Only me (the default) or the Shared collection. The Share menu uses the same collection wording for families and other groups.
+- 3633558: The invitation page names the sender when available and explains the shared voice collection and who can hear new recordings. Used and expired links now show how to get a new invitation in place of the sign-up form.
+
 ## 0.4.0
 
 ### Minor Changes
